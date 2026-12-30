@@ -22,3 +22,7 @@ Start with the public lesson pack, staff sign-in, organization selector and dail
 The reusable TypeScript client verifies signed packs using an independently pinned Ed25519 public key and IndexedDB, persists only explicit aggregate assessment fields, and reconciles acknowledgements by actor and organization. Service worker caches the static fallback shell only and signals an active signed-in client on supported Background Sync events. Manual sync remains available; no bearer is stored in the browser database or service worker. The /offline.html demonstration is for public lessons; it is not a full role-based React dashboard. Configure the deployed public key independently; do not bundle private keys.
 
 Install locked dev tools with npm ci --ignore-scripts, run npm run generate, npm run build:offline and npm test. The offline shell is served by the production reverse proxy.
+
+## Accessible Events web application
+
+Run `npm ci --ignore-scripts` and `npm run dev`, then visit `/events/` on the development server. Vite proxies `/api` to port 8000. For Caddy production, run `npm run build:events` first; it creates `public/events/` without touching the offline reader. The generated production bundle is not tracked. See [accessible events](../document/accessible-events.md) for setup, role boundaries and manual verification.
