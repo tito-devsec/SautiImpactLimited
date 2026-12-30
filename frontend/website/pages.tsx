@@ -630,8 +630,8 @@ export function Page({ page }: { page: string }) {
         >
           <p>
             {t(
-              "Ages 6–9 require parent or guardian consent. Teachers and parents manage support. Children do not sign in. Ages 10–19 use school-issued access with school consent.",
-              "Miaka 6–9 huhitaji ridhaa ya mzazi au mlezi. Walimu na wazazi husimamia msaada. Watoto hawaingii kwenye programu. Miaka 10–19 huhitaji ridhaa na akaunti kutoka shuleni.",
+              "Ages 6–9 receive support through teachers and parents or guardians. Ages 10–19 may receive school-issued access. School approval and legally required parent or guardian consent must be verified before any real child data is collected. Learners aged 18 or 19 give their own consent.",
+              "Wenye miaka 6–9 hupata msaada kupitia walimu na wazazi au walezi. Wenye miaka 10–19 wanaweza kupata akaunti kutoka shuleni. Idhini ya shule na ridhaa inayohitajika kisheria kutoka kwa mzazi au mlezi lazima zithibitishwe kabla ya kukusanya taarifa halisi za watoto. Wenye miaka 18 au 19 hutoa ridhaa yao wenyewe.",
             )}
           </p>
           <h3>{t("Private reports", "Taarifa za faragha")}</h3>
@@ -647,6 +647,22 @@ export function Page({ page }: { page: string }) {
               "We limit information collected and encrypt sensitive messages. Ask your school about withdrawing consent. Use the contact form for privacy questions only. Never include names of children or confidential reports.",
               "Tunakusanya taarifa chache na kulinda ujumbe nyeti kwa usimbaji fiche. Uliza shule kuhusu kuondoa ridhaa. Kwa maswali ya faragha tumia fomu ya mawasiliano bila majina ya watoto au taarifa za siri.",
             )}
+          </p>
+          <h3>{t("Images and privacy", "Picha na faragha")}</h3>
+          <p>
+            {t(
+              "We publish photographs of real adults only with permission. Illustrations that show children are AI-generated and do not depict actual children or prove participation.",
+              "Tunachapisha picha za watu wazima halisi pekee kwa ruhusa. Vielelezo vya watoto vinatengenezwa na akili bandia na havionyeshi watoto halisi wala kuthibitisha ushiriki.",
+            )}
+          </p>
+          <p>
+            <Link to="/privacy-policy">
+              {t("Read our Privacy Policy", "Soma Sera ya Faragha")}
+            </Link>
+            {" · "}
+            <Link to="/terms-of-use">
+              {t("Terms of Use", "Masharti ya Matumizi")}
+            </Link>
           </p>
           <h3 id="access">{t("Accessibility", "Ufikivu")}</h3>
           <p>

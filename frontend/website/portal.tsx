@@ -353,9 +353,15 @@ export function RequestForm({
           "Mimi ni mtu mzima na nakubali Sauti itumie taarifa hizi kujibu na kushughulikia ombi langu.",
         )}
       </label>
-      <Link to="/privacy">
-        {t("Privacy information", "Taarifa za faragha")}
-      </Link>
+      <p className="legalLinks">
+        <Link to="/privacy-policy">
+          {t("Privacy Policy", "Sera ya Faragha")}
+        </Link>
+        {" · "}
+        <Link to="/terms-of-use">
+          {t("Terms of Use", "Masharti ya Matumizi")}
+        </Link>
+      </p>
     </Form>
   );
 }
@@ -532,6 +538,15 @@ export function Login({
           </label>
         )}
       </Form>
+      <p className="legalLinks">
+        <Link to="/privacy-policy">
+          {t("Privacy Policy", "Sera ya Faragha")}
+        </Link>
+        {" · "}
+        <Link to="/terms-of-use">
+          {t("Terms of Use", "Masharti ya Matumizi")}
+        </Link>
+      </p>
       <div className="actions">
         <Link
           onClick={() => set(null)}
