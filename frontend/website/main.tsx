@@ -28,6 +28,7 @@ import {
   Visit,
 } from "./pages";
 import { Login, Portal, Register, RequestForm } from "./portal";
+import { PolicyPage } from "./policies";
 import "@fontsource-variable/outfit";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
@@ -138,7 +139,16 @@ function Site() {
         {t("Skip to content", "Ruka hadi maudhui")}
       </a>
       <Header
-        {...{ toggle, large, resize, dark, contrast, logout, paused, togglePhotos }}
+        {...{
+          toggle,
+          large,
+          resize,
+          dark,
+          contrast,
+          logout,
+          paused,
+          togglePhotos,
+        }}
         logged={!!session}
       />
       <main tabIndex={-1} ref={main} id="main">
@@ -160,6 +170,8 @@ function Site() {
               element={<Page key={page} page={page} />}
             />
           ))}
+          <Route path="/privacy-policy" element={<PolicyPage />} />
+          <Route path="/terms-of-use" element={<PolicyPage terms />} />
           <Route path="/events" element={<Events />} />
           <Route path="/events/:id" element={<Visit />} />
           <Route
@@ -273,6 +285,8 @@ function navigation(t: T): Group[] {
             "/privacy#consent",
             t("Who gives permission?", "Nani anatoa ridhaa?"),
           ],
+          ["/privacy-policy", t("Privacy Policy", "Sera ya Faragha")],
+          ["/terms-of-use", t("Terms of Use", "Masharti ya Matumizi")],
           ["/contact", t("Contact us", "Wasiliana nasi")],
         ],
       ],
@@ -617,7 +631,17 @@ function Footer() {
       </div>
       <small>
         © {new Date().getFullYear()} Sauti Impact Limited ·{" "}
-        <Link to="/privacy#access">{t("Accessibility", "Ufikivu")}</Link>
+        <Link to="/privacy-policy">
+          {t("Privacy Policy", "Sera ya Faragha")}
+        </Link>{" "}
+        ·{" "}
+        <Link to="/terms-of-use">
+          {t("Terms of Use", "Masharti ya Matumizi")}
+        </Link>{" "}
+        · <Link to="/privacy#access">{t("Accessibility", "Ufikivu")}</Link> ·{" "}
+        <Link to="/privacy-policy#images">
+          {t("About our illustrative images", "Kuhusu picha zetu za vielelezo")}
+        </Link>
       </small>
     </footer>
   );
