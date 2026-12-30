@@ -21,6 +21,7 @@ from .modules import (
     organizations,
     partners,
     sms,
+    sync,
     voice,
 )
 
@@ -143,3 +144,4 @@ app.include_router(voice.router)
 app.include_router(lessons.router)
 app.include_router(education.router)
 app.include_router(sms.router)
+app.include_router(sync.router)
