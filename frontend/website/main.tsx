@@ -14,6 +14,7 @@ import {
   HandHeart,
   Shield,
   LogOut,
+  Pause,
 } from "lucide-react";
 import logo from "../public/brand/sauti-white.svg";
 import { Language, useText, CTA, api, type S, type T } from "./shared";
@@ -53,7 +54,8 @@ function useSetting(key: string) {
 function Site() {
   const [sw, toggle] = useSetting("sauti-language-sw"),
     [large, resize] = useSetting("sauti-large"),
-    [dark, contrast] = useSetting("sauti-contrast");
+    [dark, contrast] = useSetting("sauti-contrast"),
+    [paused, togglePhotos] = useSetting("sauti-pause-photos");
   const [session, set] = useState<Session | null>(null),
     loc = useLocation(),
     main = useRef<HTMLElement>(null);
@@ -136,12 +138,12 @@ function Site() {
         {t("Skip to content", "Ruka hadi maudhui")}
       </a>
       <Header
-        {...{ toggle, large, resize, dark, contrast, logout }}
+        {...{ toggle, large, resize, dark, contrast, logout, paused, togglePhotos }}
         logged={!!session}
       />
       <main tabIndex={-1} ref={main} id="main">
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Home paused={paused} />} />
           <Route path="/programs" element={<Programs />} />
           <Route path="/programs/:slug" element={<ProgramPage />} />
           {[
@@ -196,6 +198,8 @@ type Controls = {
   resize: () => void;
   dark: boolean;
   contrast: () => void;
+  paused: boolean;
+  togglePhotos: () => void;
   logged: boolean;
   logout: () => void;
 };
@@ -288,6 +292,8 @@ function Header({
   resize,
   dark,
   contrast,
+  paused,
+  togglePhotos,
   logged,
   logout,
 }: Controls) {
@@ -480,6 +486,10 @@ function Header({
                   <button onClick={contrast} aria-pressed={dark}>
                     <Contrast />
                     {t("High contrast", "Utofauti mkubwa")}
+                  </button>
+                  <button onClick={togglePhotos} aria-pressed={paused}>
+                    <Pause />
+                    {t("Pause hero photos", "Sitisha picha za mwanzo")}
                   </button>
                 </div>
               )}

@@ -147,11 +147,11 @@ function Cards() {
     </div>
   );
 }
-export function Home() {
+export function Home({ paused }: { paused: boolean }) {
   const t = useText();
   return (
     <>
-      <Hero />
+      <Hero paused={paused} />
       <Ages />
       <div className="wrap section split lead">
         <h2>
