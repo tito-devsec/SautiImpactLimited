@@ -41,6 +41,30 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | POST | `/api/v1/organizations/{org_id}/commitments/{pledge_id}/cancel` | – | 200 OK | Staff |
 | PUT | `/api/v1/organizations/{org_id}/commitments/{pledge_id}/schedule` | Reschedule | 200 OK | Staff |
 | PUT | `/api/v1/organizations/{org_id}/visits/{pledge_id}/clearance` | Clearance | 200 OK | Staff |
+| GET | `/api/v1/public/events` | offset | 200 PublicVisit[] | Public |
+| GET | `/api/v1/public/events/{visit_id}` | – | 200 PublicVisit | Public |
+| PUT | `/api/v1/admin/public-events/{event_id}` | PublishVisit | 200 ID | Staff |
+| DELETE | `/api/v1/admin/public-events/{event_id}` | – | 200 OK | Staff |
+| POST | `/api/v1/public/contact` | Contact-Input | 201 ID | Public |
+| POST | `/api/v1/public/pilot-applications` | Application | 201 ID | Public |
+| POST | `/api/v1/public/partnership-inquiries` | Application | 201 ID | Public |
+| POST | `/api/v1/public/partner-applications` | Application | 201 ID | Public |
+| POST | `/api/v1/public/event-requests` | VisitRequest | 201 ID | Public |
+| GET | `/api/v1/partner/profile` | – | 200 Profile | Staff |
+| PATCH | `/api/v1/partner/profile` | Profile | 200 Profile | Staff |
+| GET | `/api/v1/partner/requests` | offset | 200 RequestSummary[] | Staff |
+| POST | `/api/v1/partner/requests` | PartnerRequest | 201 ID | Staff |
+| POST | `/api/v1/partner/event-requests` | PartnerRequest | 201 ID | Staff |
+| GET | `/api/v1/admin/outreach` | offset | 200 InboxItem[] | Staff |
+| PUT | `/api/v1/admin/outreach/{request_id}` | ReviewRequest | 200 OK | Staff |
+| POST | `/api/v1/admin/outreach/{request_id}/invite` | Verify | 201 InviteInfo | Staff |
+| POST | `/api/v1/admin/articles` | Article | 201 ID | Staff |
+| PUT | `/api/v1/admin/articles/{article_id}` | publish | 200 OK | Staff |
+| GET | `/api/v1/admin/articles/{article_id}` | – | 200 Article | Staff |
+| GET | `/api/v1/public/stories` | – | 200 Published[] | Public |
+| GET | `/api/v1/public/updates` | – | 200 Published[] | Public |
+| GET | `/api/v1/public/resources` | – | 200 Published[] | Public |
+| GET | `/api/v1/partner/resources` | – | 200 Published[] | Staff |
 | POST | `/api/v1/organizations/{org_id}/passes` | – | 201 AccessCode | Staff |
 | POST | `/api/v1/voice` | Feedback | 201 AccessCode | Public |
 | POST | `/api/v1/voice/status` | Ticket | 200 Status | Public |
@@ -67,12 +91,12 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | PUT | `/api/v1/admin/staff/{staff_id}/active` | active | 200 OK | Staff |
 | GET | `/api/v1/admin/operations` | – | 200 Operations | Staff |
 | POST | `/api/v1/messaging/contacts` | Consent | 201 Enrolled | Staff |
-| GET | `/api/v1/messaging/contacts` | limit, offset | 200 Contact[] | Staff |
+| GET | `/api/v1/messaging/contacts` | limit, offset | 200 Contact-Output[] | Staff |
 | POST | `/api/v1/messaging/join-invitations` | – | 201 JoinInvitation | Staff |
 | POST | `/api/v1/messaging/join` | GuardianJoin | 201 Enrolled | Public |
 | DELETE | `/api/v1/messaging/join-invitations/{invite_id}` | – | 200 OK | Staff |
 | PUT | `/api/v1/messaging/contacts/{contact_id}/renew` | Consent | 200 Enrolled | Staff |
-| POST | `/api/v1/messaging/contacts/{contact_id}/review` | Decision | 200 Contact | Staff |
+| POST | `/api/v1/messaging/contacts/{contact_id}/review` | Decision | 200 Contact-Output | Staff |
 | POST | `/api/v1/messaging/contacts/{contact_id}/pause` | – | 200 OK | Staff |
 | POST | `/api/v1/messaging/opt-out` | Stop | 200 OK | Staff |
 | POST | `/api/v1/messaging/withdraw` | Withdraw | 200 OK | Public |

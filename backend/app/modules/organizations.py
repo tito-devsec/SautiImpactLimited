@@ -98,6 +98,11 @@ def assign(org_id: UUID, body: Member, s: DB, user: Admin) -> OK:
     org = one(s, "SELECT kind FROM organization WHERE id=:id", id=org_id)
     require(org, 404, "organization_not_found")
     require((org["kind"] == "ngo") == (body.role == "coordinator"), 422, "invalid_role")
+    require(
+        not one(s, "SELECT 1 FROM stakeholder WHERE account=:u", u=body.staff_id),
+        403,
+        "stakeholder_only",
+    )
     require(body.staff_id != user.id, 403, "self_assignment")
     execute(
         s,
