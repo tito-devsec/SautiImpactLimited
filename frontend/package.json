@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "generate": "openapi-typescript ../document/openapi.json -o src/api.d.ts",
-    "build:offline": "tsc --strict --lib es2022,dom --target es2022 --module es2022 --outDir .offline-build src/offline.ts && cp .offline-build/offline.js public/offline-client.js",
+    "build:offline": "tsc --strict --lib es2022,dom --target es2022 --module es2022 --moduleResolution bundler --outDir .offline-build src/offline.ts && cp .offline-build/offline.js public/offline-client.js",
     "test": "node --test tests/*.test.mjs",
     "dev": "vite",
     "build:events": "tsc -p tsconfig.events.json && vite build"
