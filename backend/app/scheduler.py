@@ -77,6 +77,10 @@ def generate(day=None):
             != now.astimezone(ZoneInfo("Africa/Dar_es_Salaam")).date()
         ):
             execute(s, "SELECT public.sauti_retention()")
+            execute(
+                s,
+                """DELETE FROM public_request WHERE (status IN ('declined','closed','approved') AND updated<now()-interval '90 days') OR (partner IS NULL AND created<now()-interval '180 days')""",
+            )
             execute(s, "DELETE FROM portal_session WHERE expires<=now()")
             execute(s, "DELETE FROM portal_notice WHERE created<now()-interval '90 days'")
             execute(

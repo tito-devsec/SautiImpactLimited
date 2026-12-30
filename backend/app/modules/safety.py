@@ -56,6 +56,11 @@ def assign_welfare(s: DB, user: Admin, school_id: UUID, body: WelfareAssignment)
         422,
         "invalid_officer",
     )
+    require(
+        not one(s, "SELECT 1 FROM stakeholder WHERE account=:u", u=body.staff_id),
+        403,
+        "stakeholder_only",
+    )
     execute(
         s,
         """INSERT INTO school_welfare(school,staff_id,verified_by) VALUES(:o,:u,:a)

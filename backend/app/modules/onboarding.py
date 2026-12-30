@@ -146,5 +146,12 @@ def confirm(s: DB, body: Confirm) -> OK:
         "UPDATE staff_invite SET claimed=now(),password_hash=NULL,otp_secret=NULL WHERE id=:i",
         i=row["id"],
     )
+    execute(
+        s,
+        """UPDATE stakeholder SET account=:uid WHERE account IS NULL AND id IN
+        (SELECT partner FROM stakeholder_invitation WHERE invite=:i)""",
+        uid=uid,
+        i=row["id"],
+    )
     audit(s, uid, "staff_enrolled", uid)
     return OK()

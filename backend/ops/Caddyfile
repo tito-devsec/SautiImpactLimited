@@ -23,6 +23,11 @@
             }
         }
     }
+    @web path / /index.html /web-assets/*
+    handle @web {
+        root * /srv/site
+        file_server
+    }
     handle {
         root * /srv
         file_server

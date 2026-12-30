@@ -38,7 +38,7 @@ jobs:
         with: {node-version: '22'}
       - run: npm ci --ignore-scripts
       - run: npm audit --audit-level=high
-      - run: npm run generate && npm run build:offline && npm run build:events && npm test
+      - run: npm run generate && npm run build:offline && npm run build:events && npm run build:web && npm test
       - run: git diff --exit-code src/api.d.ts public/offline-client.js
   image-scan:
     runs-on: ubuntu-latest

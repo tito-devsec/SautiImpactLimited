@@ -10,6 +10,18 @@ from .db import engine, execute, rows, settings
 # Names are fixed here, never supplied by command-line arguments or user input.
 TARGETS = (
     (
+        "stakeholder",
+        "SELECT id,profile_cipher AS value FROM stakeholder FOR UPDATE",
+        "UPDATE stakeholder SET profile_cipher=:v WHERE id=:id",
+        "staff",
+    ),
+    (
+        "public_request",
+        "SELECT id,payload_cipher AS value FROM public_request FOR UPDATE",
+        "UPDATE public_request SET payload_cipher=:v WHERE id=:id",
+        "staff",
+    ),
+    (
         "guardian_voice",
         "SELECT id,audio_cipher AS value FROM guardian_voice FOR UPDATE",
         "UPDATE guardian_voice SET audio_cipher=:v WHERE id=:id",

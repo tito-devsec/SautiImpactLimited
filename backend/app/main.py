@@ -31,6 +31,7 @@ from .modules import (
     notifications,
     onboarding,
     organizations,
+    outreach,
     partners,
     safety,
     school_access,
@@ -176,6 +177,7 @@ app.include_router(organizations.router)
 app.include_router(inventory.router)
 app.include_router(forecast.router)
 app.include_router(partners.router)
+app.include_router(outreach.router)
 app.include_router(voice.router)
 app.include_router(lessons.router)
 app.include_router(education.router)
@@ -252,6 +254,11 @@ class PublicThrottle:
 
     paths = {
         "/api/v1/auth/login",
+        "/api/v1/public/contact",
+        "/api/v1/public/pilot-applications",
+        "/api/v1/public/partnership-inquiries",
+        "/api/v1/public/partner-applications",
+        "/api/v1/public/event-requests",
         "/api/v1/auth/invitations/setup",
         "/api/v1/auth/invitations/confirm",
         "/api/v1/messaging/join",
