@@ -56,3 +56,11 @@ For native serving use a separate migrated development database, a non-owner run
 ## Changing the contract
 
 Run `python -m app.contract` here and regenerate the TypeScript declarations from [frontend](../frontend/README.md). Commit the schema and tests together. CI compares the checked-in schema to the running app.
+
+## Messaging, maintenance and offline packages
+
+The [NEXT-SMS integration guide](../document/messaging.md) covers credentials, sandbox, consent, delivery and opt-out. Messages are disabled by default. Generate a separate SMS encryption key and HMAC suppression key before enrolling recipients.
+
+Run app.maintenance daily as the restricted runtime identity via a trusted scheduler (docker compose exec api python -m app.maintenance). It removes expired sessions, passes, aged invitations, resolved suggestions older than 90 days and aged expired SMS ciphertext. Unresolved suggestions require human follow-up; suppression hashes remain. Confirm actual retention policy with the controller.
+
+For offline signatures, provision a base64-encoded raw Ed25519 32-byte private key via SIGNING_KEY and independently distribute the matching public key to the frontend. Optional semantic retrieval uses the semantic dependency group and a vetted local multilingual E5 model snapshot via RIGHTS_MODEL_PATH. Calibrate RIGHTS_SIMILARITY_THRESHOLD on reviewed Kiswahili queries before enabling. No automatic model downloads or generative answers.

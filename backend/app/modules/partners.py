@@ -1,14 +1,16 @@
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import Field
 
 from ..common import DB, ID, OK, Input, Units, audit, require, today
 from ..db import execute, one, rows
-from .inventory import Key, insert_movement, once
-from .organizations import Coordinator, Head, Matron, School
+from .inventory import Key, insert_movement, lock, once
+from .organizations import Coordinator, Head, Matron, School, Scope, access
+
+Safeguarding = Annotated[Scope, Depends(access("safeguarding"))]
 
 router = APIRouter(prefix="/api/v1/organizations/{org_id}", tags=["Assistance"])
 
@@ -33,6 +35,7 @@ class Need(ID):
     due: date
     approved: bool
     remaining: int
+    cancelled: bool
 
 
 class Offer(Input):
@@ -44,6 +47,8 @@ class Pledge(Offer):
     id: UUID
     need_id: UUID
     received: int
+    cancelled: bool
+    cleared: bool
 
 
 class Delivery(Input):
@@ -51,8 +56,8 @@ class Delivery(Input):
     reference: UUID
 
 
-SUMMARY = """SELECT n.id,n.kind,n.units,n.topic,n.due,n.approved,
- n.units-coalesce((SELECT sum(CASE WHEN eta>=:now THEN p.units ELSE received END)
+SUMMARY = """SELECT n.id,n.kind,n.units,n.topic,n.due,n.approved,n.cancelled,
+ n.units-coalesce((SELECT sum(CASE WHEN eta>=:now AND NOT p.cancelled THEN p.units ELSE received END)
  FROM pledge p WHERE p.need_id=n.id),0) remaining FROM need n"""
 
 
@@ -65,7 +70,7 @@ def create_need(s: DB, staff: Matron, body: Request, key: Key) -> ID:
         if body.kind == "pads":
             existing = rows(
                 s,
-                SUMMARY + " WHERE school=:o AND kind='pads' AND due>=:now",
+                SUMMARY + " WHERE school=:o AND kind='pads' AND NOT cancelled AND due>=:now",
                 o=staff.org,
                 now=today(),
             )
@@ -121,7 +126,7 @@ def partners(s: DB, staff: School) -> list[PartnerSummary]:
 def approve(s: DB, staff: Head, need_id: UUID) -> OK:
     r = execute(
         s,
-        "UPDATE need SET approved=true WHERE school=:o AND id=:n AND creator<>:u AND due>=:d",
+        "UPDATE need SET approved=true WHERE school=:o AND id=:n AND creator<>:u AND NOT cancelled AND due>=:d",
         o=staff.org,
         n=need_id,
         u=staff.staff_id,
@@ -145,7 +150,7 @@ def opportunities(s: DB, staff: Coordinator) -> list[Need]:
         s,
         SUMMARY
         + """ JOIN invitation i ON n.id=i.need_id JOIN organization o ON o.id=n.school
-    WHERE i.ngo=:o AND n.approved AND o.verified AND n.due>=:now ORDER BY n.due,n.id""",
+    WHERE i.ngo=:o AND n.approved AND NOT n.cancelled AND o.verified AND n.due>=:now ORDER BY n.due,n.id""",
         o=staff.org,
         now=today(),
     )
@@ -157,7 +162,7 @@ def pledge(s: DB, staff: Coordinator, need_id: UUID, body: Offer, key: Key) -> I
         n = one(
             s,
             """SELECT n.id FROM need n JOIN invitation i ON n.id=i.need_id JOIN organization o ON o.id=n.school
-          WHERE n.id=:n AND i.ngo=:o AND n.approved AND o.verified AND n.due>=:d FOR UPDATE OF n""",
+          WHERE n.id=:n AND i.ngo=:o AND n.approved AND NOT n.cancelled AND o.verified AND n.due>=:d FOR UPDATE OF n""",
             n=need_id,
             o=staff.org,
             d=today(),
@@ -183,7 +188,7 @@ def pledge(s: DB, staff: Coordinator, need_id: UUID, body: Offer, key: Key) -> I
 def school_pledges(s: DB, staff: School) -> list[Pledge]:
     return rows(
         s,
-        "SELECT p.id,p.units,p.eta,p.received,p.need_id FROM pledge p JOIN need n ON n.id=p.need_id WHERE n.school=:o ORDER BY eta",
+        "SELECT p.id,p.units,p.eta,p.received,p.need_id,p.cancelled,p.cleared_by IS NOT NULL cleared FROM pledge p JOIN need n ON n.id=p.need_id WHERE n.school=:o ORDER BY eta",
         o=staff.org,
     )
 
@@ -191,7 +196,9 @@ def school_pledges(s: DB, staff: School) -> list[Pledge]:
 @router.get("/commitments")
 def commitments(s: DB, staff: Coordinator) -> list[Pledge]:
     return rows(
-        s, "SELECT id,units,eta,received,need_id FROM pledge WHERE ngo=:o ORDER BY eta", o=staff.org
+        s,
+        "SELECT id,units,eta,received,need_id,cancelled,cleared_by IS NOT NULL cleared FROM pledge WHERE ngo=:o ORDER BY eta",
+        o=staff.org,
     )
 
 
@@ -201,7 +208,7 @@ def receive(s: DB, staff: Matron, pledge_id: UUID, body: Delivery, key: Key) -> 
         p = one(
             s,
             """SELECT p.* FROM pledge p JOIN need n ON n.id=p.need_id
-           WHERE p.id=:id AND n.school=:o AND n.kind='pads' FOR UPDATE OF n,p""",
+           WHERE p.id=:id AND n.school=:o AND n.kind='pads' AND NOT n.cancelled AND NOT p.cancelled AND EXISTS(SELECT 1 FROM organization WHERE id=p.ngo AND verified) FOR UPDATE OF n,p""",
             id=pledge_id,
             o=staff.org,
         )
@@ -228,11 +235,111 @@ def complete_visit(s: DB, staff: Head, pledge_id: UUID) -> OK:
     result = execute(
         s,
         """UPDATE pledge p SET received=1 FROM need n WHERE p.need_id=n.id AND n.school=:o
-     AND n.kind='workshop' AND p.id=:p AND p.eta=:d AND p.received=0""",
+     AND n.kind='workshop' AND NOT n.cancelled AND NOT p.cancelled AND p.cleared_by IS NOT NULL AND EXISTS(SELECT 1 FROM organization WHERE id=p.ngo AND verified) AND p.id=:p AND p.eta=:d AND p.received=0""",
         o=staff.org,
         p=pledge_id,
         d=today(),
     )
     require(result.rowcount, 409, "visit_unavailable")
     audit(s, staff.staff_id, "visit_completed", pledge_id)
+    return OK()
+
+
+class Clearance(Input):
+    visitors_verified: Literal[True]
+    staff_supervision: Literal[True]
+    accessible_materials: Literal[True]
+    no_child_identifiers: Literal[True]
+
+
+class Reschedule(Input):
+    eta: date
+
+
+@router.get("/opportunities/{need_id}/school")
+def invited_school(s: DB, staff: Coordinator, need_id: UUID) -> PartnerSummary:
+    r = one(
+        s,
+        """SELECT o.id,o.name,o.district FROM organization o JOIN need n ON n.school=o.id JOIN invitation i ON n.id=i.need_id
+      WHERE i.ngo=:ngo AND n.id=:n AND n.approved AND NOT n.cancelled AND n.due>=:d AND o.verified""",
+        ngo=staff.org,
+        n=need_id,
+        d=today(),
+    )
+    require(r, 404, "need_unavailable")
+    audit(s, staff.staff_id, "institution_shared", need_id)
+    return PartnerSummary(**r)
+
+
+@router.post("/needs/{need_id}/cancel")
+def cancel_need(s: DB, staff: Head, need_id: UUID) -> OK:
+    lock(s, staff)
+    r = execute(
+        s,
+        "UPDATE need SET cancelled=true WHERE id=:i AND school=:o AND NOT cancelled",
+        i=need_id,
+        o=staff.org,
+    )
+    require(r.rowcount, 404, "need_unavailable")
+    execute(
+        s,
+        "UPDATE pledge SET cancelled=true,cleared_by=NULL WHERE need_id=:i AND received<units",
+        i=need_id,
+    )
+    audit(s, staff.staff_id, "need_cancelled", need_id)
+    return OK()
+
+
+@router.post("/commitments/{pledge_id}/cancel")
+def cancel_pledge(s: DB, staff: Coordinator, pledge_id: UUID) -> OK:
+    r = one(
+        s,
+        "SELECT n.id FROM need n JOIN pledge p ON p.need_id=n.id WHERE p.id=:i AND p.ngo=:o FOR UPDATE OF n",
+        i=pledge_id,
+        o=staff.org,
+    )
+    require(r, 404, "pledge_not_found")
+    result = execute(
+        s,
+        "UPDATE pledge SET cancelled=true,cleared_by=NULL WHERE id=:i AND NOT cancelled AND received<units",
+        i=pledge_id,
+    )
+    require(result.rowcount, 409, "pledge_unavailable")
+    audit(s, staff.staff_id, "pledge_cancelled", pledge_id)
+    return OK()
+
+
+@router.put("/commitments/{pledge_id}/schedule")
+def reschedule(s: DB, staff: Coordinator, pledge_id: UUID, body: Reschedule) -> OK:
+    r = one(
+        s,
+        """SELECT p.*,n.due FROM pledge p JOIN need n ON p.need_id=n.id JOIN organization o ON o.id=n.school
+      WHERE p.id=:i AND p.ngo=:o AND NOT p.cancelled AND NOT n.cancelled AND o.verified AND p.received<p.units FOR UPDATE OF n,p""",
+        i=pledge_id,
+        o=staff.org,
+    )
+    require(r, 404, "pledge_not_found")
+    require(today() <= body.eta <= r["due"], 422, "invalid_eta")
+    if r["eta"] < today():
+        info = one(s, SUMMARY + " WHERE n.id=:n", n=r["need_id"], now=today())
+        require(r["units"] - r["received"] <= info["remaining"], 409, "overallocated")
+    execute(s, "UPDATE pledge SET eta=:d,cleared_by=NULL WHERE id=:i", d=body.eta, i=pledge_id)
+    audit(s, staff.staff_id, "pledge_rescheduled", pledge_id)
+    return OK()
+
+
+@router.put("/visits/{pledge_id}/clearance")
+def clear_visit(s: DB, staff: Safeguarding, pledge_id: UUID, body: Clearance) -> OK:
+    r = execute(
+        s,
+        """UPDATE pledge p SET cleared_by=:u FROM need n WHERE p.need_id=n.id
+    AND n.school=:o AND n.kind='workshop' AND NOT n.cancelled AND NOT p.cancelled AND p.id=:i AND p.eta>=:d AND p.received=0
+    AND EXISTS(SELECT 1 FROM organization WHERE id=p.ngo AND verified)""",
+        o=staff.org,
+        i=pledge_id,
+        d=today(),
+        u=staff.staff_id,
+    )
+    require(r.rowcount, 409, "visit_unavailable")
+    audit(s, staff.staff_id, "visit_cleared", pledge_id)
     return OK()

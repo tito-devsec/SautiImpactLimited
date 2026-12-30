@@ -7,27 +7,27 @@ The design baseline is the Sauti engineering guide dated 29 December 2026. The r
 | Phase | Available in this branch | Remaining before wider use |
 |---|---|---|
 | 01 Foundation | Health and database probes, structured request IDs, schema checks, Compose, CI | Deployment-specific TLS and monitoring |
-| 02 Authentication | Argon2, encrypted TOTP secret, replay prevention, 30-minute opaque sessions, refresh, revocation and throttled username attempts | Invitations, email verification, recovery, key rotation and edge abuse controls |
+| 02 Authentication | Argon2, encrypted TOTP secret, replay prevention, 30-minute opaque sessions, refresh, revocation and throttled username attempts | One-time invitations and assisted recovery implemented; edge limits and operational key rotation remain |
 | 03 Organizations | Adult provisioning, school modes, verification, NGO memberships and staff suspension | Institutional evidence and formal enrollment review |
-| 04 Inventory | Opening balance, issues, losses, daily closure, confirmed receipts and ordered history | Audited reversal and correction workflow |
-| 05 Forecasting | Weighted estimate, history checks and a separate Ridge evaluation function | Field validation, school calendar model and alert delivery |
-| 06 Assistance | District partner directory, direct invitations, head approval, serialized pledges, partial receipts, workshop completion | Additional visit clearance, rescheduling, cancellation and reminders |
-| 07 Voice | Single-use passes, fixed categories, weekly grouping and private receipt lookup | Independent human escalation, staff training and retention schedule |
+| 04 Inventory | Opening balance, issues, losses, daily closure, confirmed receipts and ordered history | Two-person append-only corrections implemented |
+| 05 Forecasting | Weighted estimate, history checks and a separate Ridge evaluation function | Service calendar and early-gap alerts implemented; field validation remains |
+| 06 Assistance | District partner directory, direct invitations, head approval, serialized pledges, partial receipts, workshop completion | Clearance, rescheduling and cancellation implemented; reminder delivery remains |
+| 07 Voice | Single-use passes, fixed categories, weekly grouping and private receipt lookup | Bounded daily retention implemented; school escalation and training remain |
 | 08 Rights | Two-person publication, source field and section, age filtering and keyword lookup | Local legal review, vetted Kiswahili corpus, optional model evaluation |
 | 09 Learning | Assessment totals, skipped answers, review threshold and topic requests | Accessible approved lessons and field testing |
-| 10 SMS | Simulation using opaque endpoint IDs, independent confirmation, STOP and ACHA | Verified guardian consent, provider and two-way delivery |
-| 11 Offline | Server-side deduplication, stale records, scope changes and per-command status | Browser PWA, signed pack manifest and device usability tests |
-| 12 Analytics | Private summaries, public approved card count, no student outcomes | Reviewed aggregate publication job and disclosure controls |
-| 13 Security | Session revocation, minimum grants for sensitive ledger writes, selected RLS policies and audit events | Independent assessment, retention automation and GitHub admin settings |
+| 10 SMS | NEXT-SMS v2, assisted and guardian-invitation enrollment, consent and content review, delivery worker, callback and reconciliation, opt-out | Provider onboarding, staffed stop route, live validation and contracted inbound gateway |
+| 11 Offline | Server-side deduplication, stale records, scope changes and per-command status | Signed Ed25519 manifest implemented; browser PWA and device tests remain |
+| 12 Analytics | Private summaries, public approved card count, no student outcomes | Quarterly rounded publication with independent review implemented |
+| 13 Security | Session revocation, minimum grants for sensitive ledger writes, selected RLS policies and audit events | Request size and rate bounds, retention and separated encryption implemented; external assessment and GitHub admin settings remain |
 | 14 Operations | Dockerfile, Compose, CI and runbook | Managed infrastructure, backups, restore exercise, load test and production sign-off |
 
 ## Decisions to preserve
 
 - Use one pad as the inventory unit. Express unmet need as a count of new requests in units. Reconcile delayed fulfilment before recording new demand. A positive incoming pledge never increases physical stock.
-- The baseline weights the latest 28 service days from oldest weight 1 to newest weight n. Fewer than seven complete open days, missing dates, stale history or zero observed demand require manual review. Days 7–27 are provisional. The current projection uses a calendar-day window for scheduled arrivals, so check weekend closures and whether supplies will arrive before depletion manually. Evaluate model error with chronological holdouts. The optional Ridge test uses invented data.
+- The baseline weights the latest 28 service days from oldest weight 1 to newest weight n. Fewer than seven complete open days, missing dates, stale history or zero observed demand require manual review. Days 7–27 are provisional. The projection incorporates service dates, head-configured closure overrides, scheduled arrival dates and modeled early shortfalls. Evaluate model error with chronological holdouts. The optional Ridge test uses invented data.
 - Transactions set school scope from membership. The database enforces row policies on movement, day_close, assessment and command. Cross-institution workflows additionally rely on explicit SQL predicates and invitation checks. Use a non-owner login in the API. Never deploy using the migration role.
 - Keep private suggestions separate from incident reporting. No identity or registration is required for public lessons. A receipt is a bearer capability. Metadata such as network logs or a small cohort may identify a learner. Do not promise complete anonymity.
-- The optional retrieval adapter accepts an externally reviewed local model snapshot. It is outside the public API. Rights search returns approved references using literal matching. A qualified reviewer must verify source, jurisdiction and section before any publication.
+- The optional retrieval adapter accepts an externally reviewed local model snapshot. Rights search defaults to lexical retrieval. An explicitly configured local multilingual encoder can rank approved, current and age-matched cards; no automatic model downloads or generated legal advice. A qualified reviewer must verify source, jurisdiction and section before any publication.
 - Record service dates in Africa/Dar_es_Salaam. Measure accuracy, response time and unmet days internally. Do not expose institution names, learner activity, disability, menstruation or contact information publicly.
 
 ## Engineering references
@@ -44,3 +44,7 @@ The design baseline is the Sauti engineering guide dated 29 December 2026. The r
 | [Tanzania Personal Data Protection Act](https://pdpc.go.tz/documents/3/PERSONAL_DATA_PROTECTION_ACT_2022.pdf) and [Law of the Child Act](https://oagmis.oag.go.tz/portal/acts/revised/555/download) | Review with qualified local counsel before piloting or publishing rights cards |
 
 These references guide development. No certification, endorsement, legal compliance determination or recognition as a Digital Public Good is claimed.
+
+## NEXT-SMS
+
+[Official NEXT-SMS API documentation](https://www.nextsms.co.tz/api-docs). The integration implements v2 bearer-authenticated send/test, report/log queries and documented delivery callbacks. See [messaging operations](messaging.md). Inbound SMS requires a separately verified gateway arrangement.

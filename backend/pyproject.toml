@@ -3,13 +3,14 @@ name = "sauti-impact"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
- "fastapi==0.141.1", "uvicorn==0.52.1", "pydantic==2.13.4",
+ "fastapi==0.141.1", "httpx==0.28.1", "uvicorn==0.52.1", "pydantic==2.13.4",
  "pydantic-settings==2.15.0", "SQLAlchemy==2.0.59", "psycopg[binary]==3.3.11",
  "alembic==1.20.1", "argon2-cffi==25.1.0", "pyotp==2.12.5",
  "cryptography==50.0.0", "numpy==2.3.5","scikit-learn==1.8.0"
 ]
 
 [project.optional-dependencies]
+semantic = ["sentence-transformers>=5,<6"]
 dev = ["pytest==9.2.0","httpx==0.28.1","ruff==0.17.8","openapi-spec-validator==0.9.0"]
 
 [tool.setuptools.packages.find]
