@@ -7,7 +7,8 @@ Sauti helps schools in Tanzania plan menstrual supplies, hear students' suggesti
 | Start here | Contents |
 |---|---|
 | [Backend](backend/README.md) | Python 3.12, FastAPI, PostgreSQL, local setup and tests |
-| [Frontend](frontend/README.md) | TypeScript declarations and reusable SVGs for the future web client |
+| [Frontend](frontend/README.md) | React public site, verified partner portal, events client and offline library |
+| [Website checks](document/public-website.md) | Pages, permissions, API connections and manual acceptance tests |
 | [API contract](document/openapi.json) | OpenAPI 3.1 schema for every implemented operation |
 | [API guide](document/api.md) · [Endpoint index](document/endpoints.md) | Permissions, examples, retries and frontend flows |
 | [Implementation notes](document/implementation.md) | Fourteen phases, design choices, outstanding work and references |

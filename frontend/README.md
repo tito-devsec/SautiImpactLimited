@@ -1,6 +1,6 @@
 # Browser client integration
 
-This directory contains the design assets and types for the upcoming React and TypeScript PWA. There is no production web app here yet.
+The bilingual React public site and partner portal live in website/. Run `npm ci --ignore-scripts` and `npm run dev:web` with the API on 127.0.0.1:8000. See the [website acceptance guide](../document/public-website.md) for deployment, accounts and manual tests. The existing school events client has a separate entry point.
 
 - [Full company lockup](public/brand/company.svg), [wordmark](public/brand/sauti.svg), [white wordmark](public/brand/sauti-white.svg), [icon](public/brand/icon.svg)
 - [API declarations](src/api.d.ts), [integration guide](../document/api.md), [endpoint index](../document/endpoints.md)
