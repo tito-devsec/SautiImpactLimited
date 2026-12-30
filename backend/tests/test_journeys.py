@@ -3,7 +3,8 @@ from uuid import uuid4
 from app.common import today
 
 
-def test_visit(c, school, org):
+def test_visit(c, org):
+    school = org("head", "matron", "safeguarding")
     ngo = org("coordinator")
     org_url = school["url"]
     assert ngo["id"] in {
@@ -32,6 +33,20 @@ def test_visit(c, school, org):
     ).json()["id"]
     for actor, path, role in [(school, "/pledges", "head"), (ngo, "/commitments", "coordinator")]:
         assert c.get(actor["url"] + path, headers=actor[role]).json()[0]["id"] == pledge
+    assert (
+        c.post(org_url + "/visits/" + pledge + "/complete", headers=school["head"]).status_code
+        == 409
+    )
+    assert c.put(
+        org_url + "/visits/" + pledge + "/clearance",
+        headers=school["safeguarding"],
+        json=dict(
+            visitors_verified=True,
+            staff_supervision=True,
+            accessible_materials=True,
+            no_child_identifiers=True,
+        ),
+    ).is_success
     assert c.post(org_url + "/visits/" + pledge + "/complete", headers=school["head"]).is_success
     assert c.get(ngo["url"] + "/impact/partner", headers=ngo["coordinator"]).json() == {
         "completed_visits": 1,
