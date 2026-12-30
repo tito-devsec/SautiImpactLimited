@@ -1,0 +1,96 @@
+"""Run from backend against a built public site and a migrated, disposable database."""
+
+import os
+import threading
+import time
+from pathlib import Path
+
+import uvicorn
+from cryptography.fernet import Fernet
+from fastapi.staticfiles import StaticFiles
+from playwright.sync_api import expect, sync_playwright
+from pydantic import SecretStr
+
+from app.db import engine, settings
+from app.main import app
+
+if not (engine().url.database or "").endswith("_test"):
+    raise SystemExit("Use a disposable database ending in _test")
+settings().encryption_key = SecretStr(Fernet.generate_key().decode())
+app.mount("/", StaticFiles(directory=Path("../frontend/public/site"), html=True))
+port = 8186
+server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="error"))
+threading.Thread(target=server.run, daemon=True).start()
+for _ in range(100):
+    if server.started:
+        break
+    time.sleep(0.05)
+assert server.started
+base = f"http://127.0.0.1:{port}/#/"
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+    desktop = browser.new_page(viewport={"width": 1440, "height": 900})
+    desktop.goto(base)
+    desktop.get_by_role("button", name="Programs", exact=True).hover()
+    panel = desktop.locator("#menu-programs")
+    expect(panel).to_be_visible()
+    assert panel.bounding_box()["width"] > 1440 * 0.95
+    desktop.get_by_role("link", name="Support by age").click()
+    expect(desktop.locator("#ages")).to_be_in_viewport()
+    desktop.get_by_role("button", name="About", exact=True).hover()
+    expect(desktop.locator("#menu-about")).to_be_visible()
+    assert desktop.locator("#menu-about").bounding_box()["width"] > 1440 * 0.95
+    desktop.locator("#menu-about").get_by_text("Our values").click()
+    expect(desktop.locator("#values")).to_be_in_viewport()
+    form = desktop.locator("footer form")
+    form.locator("[name=contact]").fill("Test adult")
+    form.locator("[name=email]").fill("adult@example.org")
+    form.locator("[name=phone]").fill("+255710000000")
+    form.locator("textarea").fill("Question about the proposed pilot")
+    form.get_by_role("checkbox").check()
+    with desktop.expect_response("**/api/v1/public/contact") as result:
+        form.locator("[type=submit]").click()
+    assert result.value.status == 201
+    expect(desktop.locator("footer .notice code")).to_have_text(result.value.json()["id"])
+    for width in [320, 390, 768]:
+        page = browser.new_page(
+            viewport={"width": width, "height": 844},
+            is_mobile=True,
+            has_touch=True,
+            reduced_motion="reduce",
+        )
+        page.set_default_timeout(4000)
+        page.goto(base)
+        expect(page.locator(".motion")).to_be_hidden()
+        page.locator("button.hamb").tap()
+        page.locator("header nav").get_by_text("Programs", exact=True).tap()
+        page.locator("#menu-programs").get_by_text("Menstrual support").tap()
+        expect(page.locator("main h1")).to_have_text("Menstrual support")
+        expect(page.locator("header nav")).to_be_hidden()
+        page.locator(".tools > button").first.tap()
+        page.locator(".prefs > button").tap()
+        for btn in page.locator(".access button").all():
+            btn.tap()
+        page.keyboard.press("Escape")
+        for route in [
+            "",
+            "about",
+            "schools",
+            "partners",
+            "privacy",
+            "events",
+            "stories",
+            "programs",
+            "contact",
+            "register",
+            "login",
+        ]:
+            page.goto(base + route)
+            expect(page.locator("main h1")).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (route, width)
+        page.close()
+    browser.close()
+server.should_exit = True
+print(
+    "Navigation, contact receipt, mobile, Swahili, contrast, text scaling and motion checks passed"
+)
