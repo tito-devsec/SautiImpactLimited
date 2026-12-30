@@ -5,6 +5,7 @@ import pyotp
 import pytest
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 
 from app.db import engine, one, settings
 from app.main import app
@@ -15,7 +16,7 @@ from app.modules.auth import cipher, issue, passwords
 def test_database():
     if not (engine().url.database or "").endswith("_test"):
         pytest.exit("Use a disposable database ending in _test")
-    settings().encryption_key = __import__("pydantic").SecretStr(Fernet.generate_key().decode())
+    settings().encryption_key = SecretStr(Fernet.generate_key().decode())
 
 
 @pytest.fixture

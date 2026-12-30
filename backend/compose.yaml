@@ -2,9 +2,11 @@ services:
   db:
     image: postgres:16
     environment:
+      RUNTIME_PASSWORD: ${RUNTIME_PASSWORD:?set RUNTIME_PASSWORD}
       POSTGRES_DB: sauti
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
     volumes:
+      - ./ops/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
       - db:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL","pg_isready -U postgres -d sauti"]
@@ -16,7 +18,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    environment: &settings
+    environment:
       DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD}@db/sauti
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY}
     command: ["python","-m","alembic","upgrade","head"]
@@ -25,7 +27,9 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
-    environment: *settings
+    environment:
+      DATABASE_URL: postgresql+psycopg://sauti_runtime:${RUNTIME_PASSWORD}@db/sauti
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY}
     ports: ["127.0.0.1:8000:8000"]
     read_only: true
     cap_drop: [ALL]

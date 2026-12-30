@@ -13,6 +13,11 @@ from .organizations import Coordinator, Head, Matron, School
 router = APIRouter(prefix="/api/v1/organizations/{org_id}", tags=["Assistance"])
 
 
+class Partner(ID):
+    name: str
+    district: str
+
+
 class Request(Input):
     kind: Literal["pads", "workshop"]
     topic: Literal["supplies", "rights", "hygiene", "access"]
@@ -103,10 +108,10 @@ def create_need(s: DB, staff: Matron, body: Request, key: Key) -> ID:
 
 
 @router.get("/partners")
-def partners(s: DB, staff: School) -> list[ID]:
+def partners(s: DB, staff: School) -> list[Partner]:
     return rows(
         s,
-        """SELECT p.id FROM organization p JOIN organization me ON me.id=:o
+        """SELECT p.id,p.name,p.district FROM organization p JOIN organization me ON me.id=:o
        WHERE p.verified AND p.kind='ngo' AND p.district=me.district ORDER BY p.id""",
         o=staff.org,
     )

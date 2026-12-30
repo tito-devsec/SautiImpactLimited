@@ -37,6 +37,7 @@ jobs:
         env:
           DATABASE_URL: postgresql+psycopg://postgres@127.0.0.1:${{ job.services.postgres.ports[5432] }}/sauti_test
         run: |
+          python -m tests.prepare_database
           python -m alembic upgrade head
           python -m alembic downgrade base
           python -m alembic upgrade head

@@ -139,3 +139,10 @@ def logout(s: DB, user: User, auth: Credentials) -> OK:
     revoke(s, auth)
     audit(s, user.id, "logout")
     return OK()
+
+
+@router.post("/refresh")
+def refresh(s: DB, user: User, auth: Credentials) -> Token:
+    """Rotate an active bearer token. An expired session requires a new login."""
+    revoke(s, auth)
+    return issue(s, user.id)

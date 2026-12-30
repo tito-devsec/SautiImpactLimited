@@ -24,6 +24,10 @@ class Info(Organization):
     verified: bool
 
 
+class Accessible(Info):
+    role: Role | None
+
+
 class Member(Input):
     staff_id: UUID
     role: Role
@@ -70,10 +74,10 @@ def register(body: Organization, s: DB, user: Admin) -> Info:
 
 
 @router.get("")
-def organizations(s: DB, user: User) -> list[Info]:
+def organizations(s: DB, user: User) -> list[Accessible]:
     return rows(
         s,
-        """SELECT o.* FROM organization o
+        """SELECT o.*,(SELECT role FROM membership WHERE org=o.id AND staff_id=:u) role FROM organization o
       WHERE :admin OR EXISTS(SELECT 1 FROM membership m WHERE m.org=o.id AND m.staff_id=:u)
       ORDER BY o.name,o.id""",
         admin=user.admin,
