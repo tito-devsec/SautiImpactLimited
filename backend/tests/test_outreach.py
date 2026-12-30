@@ -47,6 +47,16 @@ def account(c, a):
 def test_outreach(c, staff, school):
     a = school["admin"]
     p = account(c, a)
+    with engine().begin() as s:
+        uid = one(s, "SELECT account FROM stakeholder WHERE account IS NOT NULL LIMIT 1")["account"]
+    assert (
+        c.put(
+            BASE + "/admin/schools/" + school["id"] + "/welfare",
+            headers=a,
+            json=dict(staff_id=str(uid), welfare_officer_verified=True, safeguarding_trained=True),
+        ).status_code
+        == 403
+    )
     q = account(c, a)
     url = BASE + "/partner"
     assert c.get(url + "/profile", headers=school["head"]).status_code == 403
