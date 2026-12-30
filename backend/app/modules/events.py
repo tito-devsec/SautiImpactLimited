@@ -85,6 +85,7 @@ class SchoolChoice(ID):
     organizer_name: str | None = None
     can_approve: bool = False
     can_create: bool = False
+    can_welfare: bool = False
 
 
 class Context(Input):
@@ -129,12 +130,13 @@ def context(s: DB, user: EventUser) -> Context:
         role="staff",
         schools=rows(
             s,
-            """SELECT o.id,o.name,NULL::uuid organizer,NULL::text organizer_name,true can_approve,false can_create
+            """SELECT o.id,o.name,NULL::uuid organizer,NULL::text organizer_name,true can_approve,false can_create,false can_welfare
         FROM school_focal f JOIN organization o ON o.id=f.school JOIN membership m ON m.org=f.school AND m.staff_id=f.staff_id
         WHERE f.staff_id=:u AND o.verified AND m.role IN ('teacher','matron','safeguarding')
-        UNION ALL SELECT o.id,o.name,n.id organizer,n.name organizer_name,false can_approve,true can_create
+        UNION ALL SELECT o.id,o.name,n.id organizer,n.name organizer_name,false can_approve,true can_create,false can_welfare
         FROM school_event_partner p JOIN organization o ON o.id=p.school JOIN organization n ON n.id=p.ngo
         JOIN membership m ON m.org=p.ngo WHERE m.staff_id=:u AND m.role='coordinator' AND o.verified AND n.verified
+        UNION ALL SELECT o.id,o.name,NULL::uuid organizer,NULL::text organizer_name,false can_approve,false can_create,true can_welfare FROM school_welfare w JOIN organization o ON o.id=w.school WHERE w.staff_id=:u AND o.verified
         ORDER BY name LIMIT 500""",
             u=user.id,
         ),

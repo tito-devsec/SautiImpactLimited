@@ -108,3 +108,7 @@ See [accessible-events.md](accessible-events.md) for the verified focal teacher 
 ## Private menstrual support
 
 See [menstrual-support.md](menstrual-support.md) for age-scoped pad requests and atomic fulfillment against the existing school ledger.
+
+## Confidential safeguarding cases
+
+See [safeguarding-cases.md](safeguarding-cases.md) for confidential reporting, independent welfare assignment, receipt lookup and school-scoped case history.

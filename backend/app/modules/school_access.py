@@ -62,6 +62,16 @@ def assign_focal(s: DB, user: Admin, school_id: UUID, body: FocalAssignment) -> 
     verified_school(s, school_id)
     require(body.staff_id != user.id, 403, "self_assignment")
     require(
+        not one(
+            s,
+            "SELECT 1 FROM school_welfare WHERE school=:o AND staff_id=:u",
+            o=school_id,
+            u=body.staff_id,
+        ),
+        403,
+        "independent_officer_required",
+    )
+    require(
         one(
             s,
             """SELECT 1 FROM membership m JOIN staff u ON u.id=m.staff_id
