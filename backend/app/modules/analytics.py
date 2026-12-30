@@ -26,7 +26,7 @@ class Overview(BaseModel):
     verified_pads: int
 
 
-class Partner(BaseModel):
+class PartnerImpact(BaseModel):
     confirmed_pads: int
     completed_visits: int
 
@@ -55,8 +55,8 @@ def school(s: DB, staff: Head) -> Overview:
 
 
 @router.get("/organizations/{org_id}/impact/partner")
-def partner(s: DB, staff: Coordinator) -> Partner:
-    return Partner(
+def partner(s: DB, staff: Coordinator) -> PartnerImpact:
+    return PartnerImpact(
         **one(
             s,
             """SELECT coalesce(sum(received) FILTER(WHERE kind='pads'),0) confirmed_pads,

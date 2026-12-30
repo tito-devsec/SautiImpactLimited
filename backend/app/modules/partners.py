@@ -13,7 +13,7 @@ from .organizations import Coordinator, Head, Matron, School
 router = APIRouter(prefix="/api/v1/organizations/{org_id}", tags=["Assistance"])
 
 
-class Partner(ID):
+class PartnerSummary(ID):
     name: str
     district: str
 
@@ -108,7 +108,7 @@ def create_need(s: DB, staff: Matron, body: Request, key: Key) -> ID:
 
 
 @router.get("/partners")
-def partners(s: DB, staff: School) -> list[Partner]:
+def partners(s: DB, staff: School) -> list[PartnerSummary]:
     return rows(
         s,
         """SELECT p.id,p.name,p.district FROM organization p JOIN organization me ON me.id=:o
@@ -183,14 +183,16 @@ def pledge(s: DB, staff: Coordinator, need_id: UUID, body: Offer, key: Key) -> I
 def school_pledges(s: DB, staff: School) -> list[Pledge]:
     return rows(
         s,
-        "SELECT p.* FROM pledge p JOIN need n ON n.id=p.need_id WHERE n.school=:o ORDER BY eta",
+        "SELECT p.id,p.units,p.eta,p.received,p.need_id FROM pledge p JOIN need n ON n.id=p.need_id WHERE n.school=:o ORDER BY eta",
         o=staff.org,
     )
 
 
 @router.get("/commitments")
 def commitments(s: DB, staff: Coordinator) -> list[Pledge]:
-    return rows(s, "SELECT * FROM pledge WHERE ngo=:o ORDER BY eta", o=staff.org)
+    return rows(
+        s, "SELECT id,units,eta,received,need_id FROM pledge WHERE ngo=:o ORDER BY eta", o=staff.org
+    )
 
 
 @router.post("/pledges/{pledge_id}/receipts", status_code=201)

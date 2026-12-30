@@ -42,3 +42,14 @@ jobs:
           python -m alembic downgrade base
           python -m alembic upgrade head
           python -m pytest -q
+      - name: Smoke test Compose with ephemeral credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+          export RUNTIME_PASSWORD="$(openssl rand -hex 24)"
+          export ENCRYPTION_KEY="$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
+          trap 'docker compose down --volumes' EXIT
+          docker compose up -d --build
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 2 http://127.0.0.1:8000/ready
+          curl --fail --silent --show-error http://127.0.0.1:8000/api/v1/public/impact
