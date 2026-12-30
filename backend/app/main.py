@@ -30,6 +30,7 @@ from .modules import (
     onboarding,
     organizations,
     partners,
+    safety,
     school_access,
     sms,
     sync,
@@ -187,6 +188,7 @@ app.include_router(media.router)
 app.include_router(school_access.router)
 app.include_router(events.router)
 app.include_router(menstrual.router)
+app.include_router(safety.router)
 
 
 class BodyLimit:

@@ -10,6 +10,12 @@ from .db import engine, execute, rows, settings
 # Names are fixed here, never supplied by command-line arguments or user input.
 TARGETS = (
     (
+        "safeguarding_case",
+        "SELECT id,detail_cipher AS value FROM safeguarding_case FOR UPDATE",
+        "UPDATE safeguarding_case SET detail_cipher=:v WHERE id=:id",
+        "staff",
+    ),
+    (
         "event_rsvp",
         "SELECT id,support_cipher AS value FROM event_rsvp FOR UPDATE",
         "UPDATE event_rsvp SET support_cipher=:v WHERE id=:id",

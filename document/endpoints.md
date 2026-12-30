@@ -132,3 +132,12 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | GET | `/api/v1/schools/{school_id}/menstrual/stock` | – | 200 Balance | Staff |
 | PUT | `/api/v1/schools/{school_id}/menstrual/requests/{request_id}` | PadDecision | 200 PadRequestView | Staff |
 | GET | `/api/v1/schools/{school_id}/menstrual/monthly` | month | 200 MonthlyPadReport | Staff |
+| PUT | `/api/v1/admin/schools/{school_id}/welfare` | WelfareAssignment | 200 OK | Staff |
+| POST | `/api/v1/safety/report` | StudentCaseInput | 201 CaseReceipt | Staff |
+| GET | `/api/v1/safety/my` | – | 200 CaseStatus[] | Staff |
+| POST | `/api/v1/safety/receipt` | ReceiptLookup | 200 CaseStatus | Staff |
+| POST | `/api/v1/schools/{school_id}/safety/cases` | TeacherCaseInput | 201 CaseReceipt | Staff |
+| GET | `/api/v1/schools/{school_id}/safety/cases` | limit, offset | 200 CaseSummary[] | Staff |
+| GET | `/api/v1/schools/{school_id}/safety/cases/{case_id}` | – | 200 CaseDetail | Staff |
+| GET | `/api/v1/schools/{school_id}/safety/cases/{case_id}/audit` | – | 200 CaseLog[] | Staff |
+| PUT | `/api/v1/schools/{school_id}/safety/cases/{case_id}/status` | CaseDecision | 200 CaseStatus | Staff |
