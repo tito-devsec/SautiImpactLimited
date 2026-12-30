@@ -112,3 +112,7 @@ See [menstrual-support.md](menstrual-support.md) for age-scoped pad requests and
 ## Confidential safeguarding cases
 
 See [safeguarding-cases.md](safeguarding-cases.md) for confidential reporting, independent welfare assignment, receipt lookup and school-scoped case history.
+
+## Early Years and reviewed learning
+
+See [early-years-learning.md](early-years-learning.md) for teacher assessment, guardian alerts and voice inbox, and age-filtered bilingual learning.

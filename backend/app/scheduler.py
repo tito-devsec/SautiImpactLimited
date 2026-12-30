@@ -79,6 +79,11 @@ def generate(day=None):
             execute(s, "SELECT public.sauti_retention()")
             execute(s, "DELETE FROM portal_session WHERE expires<=now()")
             execute(s, "DELETE FROM portal_notice WHERE created<now()-interval '90 days'")
+            execute(
+                s,
+                "DELETE FROM guardian_voice v USING learner_profile l WHERE l.id=v.learner_id AND (v.created<now()-interval '30 days' OR NOT l.active OR l.consent_until<:d)",
+                d=today(),
+            )
             expired = one(
                 s,
                 "SELECT 1 FROM event_rsvp r JOIN accessible_event e ON e.id=r.event_id JOIN learner_profile l ON l.id=r.learner_id WHERE NOT r.support_erased AND (e.starts_at<now()-interval '30 days' OR NOT l.active OR l.consent_until<:d) LIMIT 1",
