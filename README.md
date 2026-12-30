@@ -1,3 +1,5 @@
+![Sauti Impact Limited](frontend/public/brand/company.svg)
+
 # Sauti Impact
 
 School supply planning, accessible learning and partner coordination for Tanzania.
