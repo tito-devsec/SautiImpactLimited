@@ -42,7 +42,7 @@ def write():
             code, result = next(
                 (k, v) for k, v in operation["responses"].items() if k.startswith("2")
             )
-            output = result["content"]["application/json"]["schema"]
+            output = next(iter(result.get("content", {}).values()), {}).get("schema", {})
             inputs = [name(body)] if body else []
             inputs.extend(p["name"] for p in operation.get("parameters", []) if p["in"] != "path")
             lines.append(

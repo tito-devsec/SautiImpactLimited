@@ -48,3 +48,7 @@ These references guide development. No certification, endorsement, legal complia
 ## NEXT-SMS
 
 [Official NEXT-SMS API documentation](https://www.nextsms.co.tz/api-docs). The integration implements v2 bearer-authenticated send/test, report/log queries and documented delivery callbacks. See [messaging operations](messaging.md). Inbound SMS requires a separately verified gateway arrangement.
+
+## Backend finalization — v0.3.0
+
+The remaining infrastructure-independent implementation includes institution notifications, SMTP transport, scheduler/retention, managed media hosting and review, shared rate limits, ciphertext rotation, experimental forecast evaluation, offline rights model digest and calibration tooling, provider sandbox check and bounded keyword replies, signed browser storage and synchronization, deployment templates and automated security/recovery gates. See [operations](operations.md), [security assessment](security-assessment.md) and [API guide](api.md). Production remains subject to external provider credentials, approved content, field validation and independent security/safeguarding approval.

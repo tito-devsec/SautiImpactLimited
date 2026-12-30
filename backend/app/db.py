@@ -1,5 +1,6 @@
 from collections.abc import Iterator
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, SecretStr
@@ -9,9 +10,27 @@ from sqlalchemy.orm import Session
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        extra="ignore",
+        secrets_dir="/run/secrets" if Path("/run/secrets").is_dir() else None,
+    )
     database_url: SecretStr
     encryption_key: SecretStr | None = None
+    previous_encryption_keys: SecretStr | None = None
+    previous_sms_encryption_keys: SecretStr | None = None
+    rate_limit_key: SecretStr | None = None
+    rate_limit_per_minute: int = Field(default=120, ge=1, le=1000)
+    scheduler_interval: int = Field(default=60, ge=10, le=3600)
+    email_mode: Literal["disabled", "test", "live"] = "disabled"
+    email_live_approved: bool = False
+    smtp_host: str = ""
+    smtp_port: int = Field(default=465, ge=1, le=65535)
+    smtp_username: str = ""
+    smtp_password: SecretStr | None = None
+    smtp_sender: str = ""
+    email_daily_limit: int = Field(default=100, ge=1, le=1000)
+    rights_model_sha256: str = ""
     sms_encryption_key: SecretStr | None = None
     sms_phone_key: SecretStr | None = None
     sms_mode: Literal["disabled", "test", "live"] = "disabled"
