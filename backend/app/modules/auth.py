@@ -8,13 +8,13 @@ from uuid import UUID
 import pyotp
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from cryptography.fernet import Fernet
 from fastapi import APIRouter, Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, SecretStr
 
 from ..common import DB, OK, Input, audit, require
-from ..db import engine, execute, one, settings
+from ..crypto import staff_cipher
+from ..db import engine, execute, one
 
 router = APIRouter(prefix="/api/v1/auth", tags=["Staff sessions"])
 passwords = PasswordHasher()
@@ -26,9 +26,7 @@ def digest(token):
 
 
 def cipher():
-    key = settings().encryption_key
-    require(key, 503, "encryption_unavailable")
-    return Fernet(key.get_secret_value())
+    return staff_cipher()
 
 
 class Login(Input):

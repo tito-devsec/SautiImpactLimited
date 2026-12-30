@@ -1,0 +1,181 @@
+# Explicit opt-in deployment. Use a separate Compose project and secret directory per environment.
+x-hardened: &hardened
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp:size=64m"]
+  logging:
+    driver: local
+    options: {max-size: "10m",max-file: "3"}
+x-runtime: &runtime
+  ENVIRONMENT: production
+  SMS_MODE: ${SMS_MODE:-disabled}
+  SMS_LIVE_APPROVED: ${SMS_LIVE_APPROVED:-false}
+  NEXTSMS_SENDER: ${NEXTSMS_SENDER:-}
+  SMS_STOP_NUMBER: ${SMS_STOP_NUMBER:-}
+  SMS_HOUR: ${SMS_HOUR:-9}
+  SMS_DAILY_LIMIT: ${SMS_DAILY_LIMIT:-100}
+  RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-120}
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sauti
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      RUNTIME_PASSWORD_FILE: /run/secrets/runtime_password
+      TZ: Africa/Dar_es_Salaam
+    secrets: [postgres_password,runtime_password]
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./ops/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    networks: [core]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U postgres -d sauti"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  migrate:
+    build: .
+    depends_on:
+      db: {condition: service_healthy}
+    secrets:
+      - {source: migration_url,target: database_url}
+    networks: [core]
+    command: ["python","-m","alembic","upgrade","head"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  api:
+    <<: *hardened
+    build:
+      context: .
+      args:
+        SEMANTIC: ${SEMANTIC:-false}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    environment:
+      <<: *runtime
+      RIGHTS_MODEL_PATH: ${RIGHTS_MODEL_PATH:-}
+      RIGHTS_MODEL_SHA256: ${RIGHTS_MODEL_SHA256:-}
+      RIGHTS_SIMILARITY_THRESHOLD: ${RIGHTS_SIMILARITY_THRESHOLD:-0.85}
+    secrets:
+      - {source: runtime_url,target: database_url}
+      - encryption_key
+      - previous_encryption_keys
+      - sms_encryption_key
+      - previous_sms_encryption_keys
+      - sms_phone_key
+      - rate_limit_key
+      - signing_key
+      - nextsms_callback_token
+      - sms_inbound_token
+    volumes:
+      - type: bind
+        source: ${MODEL_DIR:?set an existing local model directory}
+        target: /models
+        read_only: true
+    command: ["uvicorn","app.main:app","--host","0.0.0.0","--no-access-log","--proxy-headers","--forwarded-allow-ips","172.30.74.2","--limit-concurrency","100","--timeout-keep-alive","5"]
+    networks: [core]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  scheduler:
+    <<: *hardened
+    build: .
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    environment:
+      <<: *runtime
+      EMAIL_MODE: ${EMAIL_MODE:-disabled}
+      EMAIL_LIVE_APPROVED: ${EMAIL_LIVE_APPROVED:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_SENDER: ${SMTP_SENDER:-}
+      EMAIL_DAILY_LIMIT: ${EMAIL_DAILY_LIMIT:-100}
+      SCHEDULER_INTERVAL: ${SCHEDULER_INTERVAL:-60}
+    secrets:
+      - {source: runtime_url,target: database_url}
+      - encryption_key
+      - previous_encryption_keys
+      - smtp_password
+    networks: [core,egress]
+    command: ["python","-m","app.scheduler"]
+    healthcheck:
+      test: ["CMD","python","-m","app.healthcheck","scheduler"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+  sms-worker:
+    <<: *hardened
+    profiles: ["messaging"]
+    build: .
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    environment:
+      <<: *runtime
+      NEXTSMS_TEST_RECIPIENT: ${NEXTSMS_TEST_RECIPIENT:-}
+      SMS_WORKER_INTERVAL: ${SMS_WORKER_INTERVAL:-60}
+    secrets:
+      - {source: runtime_url,target: database_url}
+      - sms_encryption_key
+      - previous_sms_encryption_keys
+      - sms_phone_key
+      - nextsms_api_token
+      - nextsms_callback_token
+    networks: [core,egress]
+    command: ["python","-m","app.sms_worker"]
+    healthcheck:
+      test: ["CMD","python","-m","app.healthcheck","sms_worker"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      api: {condition: service_healthy}
+    environment:
+      SAUTI_DOMAIN: ${SAUTI_DOMAIN:?set approved TLS domain}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME contact email}
+    ports: ["80:80","443:443","443:443/udp"]
+    volumes:
+      - ./ops/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../frontend/public:/srv:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      core: {ipv4_address: 172.30.74.2}
+      edge: {}
+    security_opt: ["no-new-privileges:true"]
+networks:
+  core:
+    internal: true
+    ipam:
+      config: [{subnet: "172.30.74.0/24"}]
+  egress: {}
+  edge: {}
+volumes:
+  db: {}
+  caddy_data: {}
+  caddy_config: {}
+secrets:
+  postgres_password: {file: "${SECRET_DIR:?set secret directory}/postgres_password"}
+  runtime_password: {file: "${SECRET_DIR}/runtime_password"}
+  migration_url: {file: "${SECRET_DIR}/migration_url"}
+  runtime_url: {file: "${SECRET_DIR}/runtime_url"}
+  encryption_key: {file: "${SECRET_DIR}/encryption_key"}
+  previous_encryption_keys: {file: "${SECRET_DIR}/previous_encryption_keys"}
+  sms_encryption_key: {file: "${SECRET_DIR}/sms_encryption_key"}
+  previous_sms_encryption_keys: {file: "${SECRET_DIR}/previous_sms_encryption_keys"}
+  sms_phone_key: {file: "${SECRET_DIR}/sms_phone_key"}
+  rate_limit_key: {file: "${SECRET_DIR}/rate_limit_key"}
+  signing_key: {file: "${SECRET_DIR}/signing_key"}
+  nextsms_callback_token: {file: "${SECRET_DIR}/nextsms_callback_token"}
+  sms_inbound_token: {file: "${SECRET_DIR}/sms_inbound_token"}
+  nextsms_api_token: {file: "${SECRET_DIR}/nextsms_api_token"}
+  smtp_password: {file: "${SECRET_DIR}/smtp_password"}

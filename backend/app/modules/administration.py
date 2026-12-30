@@ -41,3 +41,27 @@ def suspend(staff_id: UUID, active: bool, user: Admin, s: DB) -> OK:
     execute(s, "DELETE FROM staff_session WHERE staff_id=:i", i=staff_id)
     audit(s, user.id, "staff_enabled" if active else "staff_suspended", staff_id)
     return OK()
+
+
+class Job(BaseModel):
+    name: str
+    last_success: datetime
+
+
+class Operations(BaseModel):
+    jobs: list[Job]
+    unknown_email: int
+    uncertain_sms: int
+
+
+@router.get("/operations")
+def operations(admin: Admin, s: DB) -> Operations:
+    from ..db import one
+
+    return Operations(
+        jobs=rows(s, "SELECT name,last_success FROM job_status ORDER BY name"),
+        unknown_email=one(s, "SELECT count(*) n FROM notification WHERE email_state='unknown'")[
+            "n"
+        ],
+        uncertain_sms=one(s, "SELECT count(*) n FROM sms_delivery WHERE state='unknown'")["n"],
+    )

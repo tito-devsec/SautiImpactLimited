@@ -245,6 +245,10 @@ def main():
         while True:
             try:
                 count = run_cycle(provider, cfg)
+                from .scheduler import mark
+
+                with engine().begin() as conn:
+                    mark(conn, "sms_worker")
                 log.info("sms cycle completed, accepted or validated: %s", count)
             except Exception as exc:
                 log.error("sms cycle failed: %s", type(exc).__name__)

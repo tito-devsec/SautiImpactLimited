@@ -8,11 +8,11 @@ from datetime import date, datetime, timedelta
 from typing import Annotated, Literal
 from uuid import UUID
 
-from cryptography.fernet import Fernet
 from fastapi import APIRouter, Header, Query
 from pydantic import BaseModel, Field, SecretStr, field_validator, model_validator
 
 from ..common import DB, ID, OK, Input, audit, require, today
+from ..crypto import sms_cipher
 from ..db import execute, one, rows, settings
 from ..integrations.nextsms import delivery_state
 from .auth import Admin, digest, throttle
@@ -30,12 +30,7 @@ def normalized(phone):
 
 
 def contact_cipher():
-    secret = settings().sms_encryption_key
-    require(secret and secret.get_secret_value(), 503, "sms_encryption_unavailable")
-    try:
-        return Fernet(secret.get_secret_value())
-    except ValueError:
-        require(False, 503, "sms_encryption_unavailable")
+    return sms_cipher()
 
 
 def phone_key(phone):
@@ -480,3 +475,36 @@ def callback(body: Callback, s: DB) -> OK:
     )
     apply_report(s, identifier, delivery_state(body.status), body.status)
     return OK()
+
+
+class Reply(Input):
+    phone: Phone
+    keyword: Literal["ACHA", "STOP", "PAUSE", "SITISHA", "HELP", "MSAADA"]
+
+
+class ReplyResult(Input):
+    action: Literal["stop", "pause", "help"]
+    message: str
+
+
+@router.post("/inbound/reply")
+def inbound_reply(
+    body: Reply, s: DB, token: Annotated[str | None, Header(alias="X-Gateway-Token")] = None
+) -> ReplyResult:
+    """Provider-neutral exact keywords only. No replies about a child's subscription or identity."""
+    require(authenticated(settings().sms_inbound_token, token), 401, "invalid_gateway")
+    if body.keyword in {"ACHA", "STOP"}:
+        stop(s, phone_key(body.phone))
+        return ReplyResult(action="stop", message="Ombi la kusitisha limepokelewa.")
+    if body.keyword in {"PAUSE", "SITISHA"}:
+        execute(
+            s,
+            "UPDATE sms_contact SET state='paused',changed=now() WHERE phone_key=:k AND state='active'",
+            k=phone_key(body.phone),
+        )
+        return ReplyResult(action="pause", message="Ombi la kusitisha kwa muda limepokelewa.")
+    # An adapter may display this fixed response; the service never sends a new outbound SMS.
+    return ReplyResult(
+        action="help",
+        message="ACHA: sitisha ujumbe. SITISHA: simamisha kwa muda. Wasiliana na mratibu wako.",
+    )

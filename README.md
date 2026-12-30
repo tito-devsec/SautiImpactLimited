@@ -24,3 +24,7 @@ Use feature branches and pull requests against develop. Release changes to main 
 ## License
 
 Source code is offered under the [Apache License 2.0](LICENSE). The license does not grant rights to the Sauti name or marks. External content and models have their own terms.
+
+## Finalization
+
+[Production and operations guide](document/operations.md) · [Security assessment](document/security-assessment.md) · [Offline integration slice](frontend/README.md). The v0.3.0 release includes institutional notifications, reviewed media, a scheduler, candidate-model evaluation, a signed offline client, and operational/security checks. Live SMS/email, production deployment and real-learner pilots require explicit validation.

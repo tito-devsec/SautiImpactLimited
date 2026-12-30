@@ -12,6 +12,7 @@ def test_contract_and_access(c):
     validate(schema)
     public = {
         "/health",
+        "/media/{filename}",
         "/ready",
         "/api/v1/auth/login",
         "/api/v1/auth/invitations/setup",
@@ -26,6 +27,7 @@ def test_contract_and_access(c):
         "/api/v1/messaging/join",
         "/api/v1/messaging/nextsms/callback",
         "/api/v1/messaging/inbound/opt-out",
+        "/api/v1/messaging/inbound/reply",
     }
     for path, methods in schema["paths"].items():
         for op in methods.values():

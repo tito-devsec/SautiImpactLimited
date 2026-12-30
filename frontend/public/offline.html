@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sauti — Masomo</title><link rel="manifest" href="/manifest.webmanifest">
+<style>body{font:1rem system-ui;max-width:42rem;margin:auto;padding:1.5rem;color:#102526;background:#f7faf9}header{display:flex;align-items:center;gap:1rem}label{display:block;margin-top:1rem}select,button{font:inherit;padding:.7rem;margin:.3rem 0}button{background:#075b61;border:0;color:white;border-radius:.4rem}article{background:white;padding:1rem;border:1px solid #d8e4e4;border-radius:.5rem;margin:1rem 0}a{color:#075b61}video,audio{max-width:100%}</style>
+</head>
+<body><header><img src="/brand/icon.svg" width="48" height="48" alt=""><h1>Masomo ya Sauti</h1></header>
+<label>Lugha <select id="locale"><option value="sw">Kiswahili</option><option value="en">English</option></select></label>
+<label>Umri <select id="audience"><option>10-13</option><option>14-17</option><option>18-24</option></select></label>
+<button id="refresh">Pakua / Download</button> <button id="read">Soma bila intaneti / Read offline</button>
+<p id="status" aria-live="polite"></p><main id="cards"></main>
+<script type="module" src="/offline-reader.js"></script></body></html>

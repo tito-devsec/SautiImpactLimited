@@ -1,9 +1,6 @@
-import hashlib
-import hmac
 import json
 import logging
 import os
-import secrets
 from time import monotonic
 from typing import Literal
 from uuid import uuid4
@@ -15,7 +12,8 @@ from pydantic import BaseModel
 from sqlalchemy.exc import IntegrityError, OperationalError
 from starlette.exceptions import HTTPException as HTTPError
 
-from .db import engine, text
+from .common import require
+from .db import engine, settings, text
 from .modules import (
     administration,
     analytics,
@@ -24,7 +22,9 @@ from .modules import (
     forecast,
     inventory,
     lessons,
+    media,
     messaging,
+    notifications,
     onboarding,
     organizations,
     partners,
@@ -45,7 +45,7 @@ class Health(BaseModel):
 
 app = FastAPI(
     title="Sauti Impact",
-    version="0.2.0",
+    version="0.3.0",
     docs_url=None if os.getenv("ENVIRONMENT") == "production" else "/docs",
     redoc_url=None if os.getenv("ENVIRONMENT") == "production" else "/redoc",
     openapi_url=None if os.getenv("ENVIRONMENT") == "production" else "/openapi.json",
@@ -144,6 +144,24 @@ def health() -> Health:
 def readiness() -> Health:
     with engine().connect() as c:
         c.execute(text("select 1"))
+        cfg = settings()
+        if cfg.environment == "production":
+            from .crypto import staff_cipher
+
+            staff_cipher()
+            require(
+                cfg.rate_limit_key and len(cfg.rate_limit_key.get_secret_value()) >= 32,
+                503,
+                "rate_key_unavailable",
+            )
+            role = (
+                c.execute(
+                    text("SELECT rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user")
+                )
+                .mappings()
+                .one()
+            )
+            require(not role["rolsuper"] and not role["rolbypassrls"], 503, "unsafe_database_role")
     return Health(status="ok")
 
 
@@ -161,6 +179,8 @@ app.include_router(analytics.router)
 app.include_router(administration.router)
 app.include_router(messaging.router)
 app.include_router(onboarding.router)
+app.include_router(notifications.router)
+app.include_router(media.router)
 
 
 class BodyLimit:
@@ -172,12 +192,17 @@ class BodyLimit:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
+        limit = (
+            7_000_000
+            if scope["path"] == "/api/v1/admin/media" and scope["method"] == "POST"
+            else self.limit
+        )
         body = bytearray()
         while True:
             chunk = await receive()
             if chunk["type"] == "http.disconnect":
                 return
-            if len(body) + len(chunk.get("body", b"")) > self.limit:
+            if len(body) + len(chunk.get("body", b"")) > limit:
                 rid = uuid4().hex
                 response = JSONResponse(
                     status_code=413,
@@ -209,7 +234,7 @@ app.add_middleware(BodyLimit)
 
 
 class PublicThrottle:
-    """Bounded per-process abuse guard. Ingress must also enforce distributed limits."""
+    """Shared PostgreSQL limits; fail closed when the budget store is unavailable."""
 
     paths = {
         "/api/v1/auth/login",
@@ -220,35 +245,40 @@ class PublicThrottle:
         "/api/v1/voice",
         "/api/v1/voice/status",
         "/api/v1/rights/search",
+        "/api/v1/messaging/nextsms/callback",
+        "/api/v1/messaging/inbound/opt-out",
+        "/api/v1/messaging/inbound/reply",
+        "/api/v1/admin/media",
     }
 
     def __init__(self, app):
         self.app = app
-        self.key = secrets.token_bytes(32)
-        self.window = int(monotonic() // 60)
-        self.counts = {}
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] == "http" and scope["path"] in self.paths:
-            now = int(monotonic() // 60)
-            if now != self.window:
-                self.counts.clear()
-                self.window = now
+        if scope["type"] == "http" and (
+            scope["path"] in self.paths or scope["path"].startswith("/media/")
+        ):
+            from starlette.concurrency import run_in_threadpool
+
+            from .limits import consume
+
             peer = (scope.get("client") or ("unknown", 0))[0]
-            subject = hmac.new(
-                self.key, (peer + "|" + scope["path"]).encode(), hashlib.sha256
-            ).digest()
-            count = self.counts.get(subject, 0)
-            if count >= 60 or (subject not in self.counts and len(self.counts) >= 10000):
+            route = "/media" if scope["path"].startswith("/media/") else scope["path"]
+            try:
+                allowed = await run_in_threadpool(consume, peer, route)
+                status, code = 429, "retry_later"
+            except Exception:
+                allowed = False
+                status, code = 503, "budget_unavailable"
+            if not allowed:
                 rid = uuid4().hex
                 response = JSONResponse(
-                    status_code=429,
-                    content={"code": "retry_later", "request_id": rid},
+                    status_code=status,
+                    content={"code": code, "request_id": rid},
                     headers={"Retry-After": "60", "Cache-Control": "no-store", "X-Request-ID": rid},
                 )
                 await response(scope, receive, send)
                 return
-            self.counts[subject] = count + 1
         await self.app(scope, receive, send)
 
 

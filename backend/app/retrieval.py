@@ -2,6 +2,8 @@
 No automatic downloads, logging, generative answers or database connections.
 """
 
+import hashlib
+import re
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -14,13 +16,53 @@ class Encoder(Protocol):
     def encode(self, texts: list[str]): ...
 
 
-def local_encoder(model: Path) -> Encoder:
-    """Pass a pre-vetted local snapshot of intfloat/multilingual-e5-small."""
-    if not model.is_dir():
+def snapshot_digest(model: Path):
+    """Hash a flattened, reviewed snapshot. Reject symlinks, pickle and executable code."""
+    if not model.is_dir() or model.is_symlink():
         raise ValueError("A local model directory is required")
+    digest = hashlib.sha256()
+    safetensors = False
+    for file in sorted(model.rglob("*")):
+        if file.is_symlink():
+            raise ValueError("Model snapshot must not contain symlinks")
+        if file.is_file():
+            if file.suffix.lower() in {
+                ".bin",
+                ".pkl",
+                ".pickle",
+                ".pt",
+                ".pth",
+                ".py",
+                ".so",
+                ".dll",
+                ".exe",
+            }:
+                raise ValueError("Unsafe model artifact")
+            safetensors = safetensors or file.suffix == ".safetensors"
+            digest.update(str(file.relative_to(model)).encode() + b"\x00")
+            with file.open("rb") as f:
+                digest.update(hashlib.file_digest(f, "sha256").digest())
+    if not safetensors:
+        raise ValueError("Safetensors weights required")
+    return digest.hexdigest()
+
+
+def local_encoder(model: Path, expected_digest: str = "") -> Encoder:
+    """Load only a matching, pre-vetted local multilingual E5 snapshot."""
+    if (
+        not re.fullmatch(r"[a-f0-9]{64}", expected_digest)
+        or snapshot_digest(model) != expected_digest
+    ):
+        raise ValueError("Verified local snapshot digest required")
     from sentence_transformers import SentenceTransformer
 
-    return SentenceTransformer(str(model.resolve()), local_files_only=True, trust_remote_code=False)
+    return SentenceTransformer(
+        str(model.resolve()),
+        local_files_only=True,
+        trust_remote_code=False,
+        model_kwargs={"use_safetensors": True},
+        device="cpu",
+    )
 
 
 @dataclass(frozen=True)

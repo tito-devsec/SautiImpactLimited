@@ -16,6 +16,7 @@ from ..common import DB, ID, OK, Input, audit, require, today
 from ..db import execute, one, rows, settings
 from ..retrieval import Article, local_encoder, retrieve
 from .auth import Admin
+from .media import strip_withdrawn, verify_references
 
 router = APIRouter(prefix="/api/v1", tags=["Reviewed lessons"])
 Audience = Literal["10-13", "14-17", "18-24"]
@@ -64,6 +65,7 @@ class Search(Input):
 def draft(body: Lesson, s: DB, admin: Admin) -> ID:
     require(body.topic != "rights" or (body.section or "").strip(), 422, "missing_section")
     require(body.valid_until >= today(), 422, "expired")
+    verify_references(s, body.media)
     return ID(
         **one(
             s,
@@ -88,6 +90,12 @@ def pending(s: DB, admin: Admin) -> list[Card]:
 
 @router.put("/lessons/{lesson_id}/approval")
 def review(lesson_id: UUID, approved: bool, s: DB, admin: Admin) -> OK:
+    if approved:
+        from ..db import one
+
+        current = one(s, "SELECT media FROM lesson WHERE id=:i", i=lesson_id)
+        require(current, 404, "lesson_not_found")
+        verify_references(s, [Media(**m) for m in current["media"]])
     r = execute(
         s,
         """UPDATE lesson SET reviewer=:reviewer WHERE id=:id AND
@@ -105,16 +113,21 @@ def review(lesson_id: UUID, approved: bool, s: DB, admin: Admin) -> OK:
 
 @router.get("/packs/{locale}")
 def pack(locale: Language, audience: Audience, s: DB, topic: Topic | None = None) -> list[Card]:
-    return rows(
-        s,
-        "SELECT "
-        + FIELDS
-        + """ FROM lesson WHERE reviewer IS NOT NULL AND valid_until>=:d
+    return list(
+        strip_withdrawn(
+            s,
+            rows(
+                s,
+                "SELECT "
+                + FIELDS
+                + """ FROM lesson WHERE reviewer IS NOT NULL AND valid_until>=:d
     AND locale=:l AND audience=:a AND (cast(:t as text) IS NULL OR topic=:t) ORDER BY id""",
-        l=locale,
-        a=audience,
-        t=topic,
-        d=today(),
+                l=locale,
+                a=audience,
+                t=topic,
+                d=today(),
+            ),
+        )
     )
 
 
@@ -144,7 +157,7 @@ def search(s: DB, body: Search) -> list[Card]:
         hits = retrieve(
             articles,
             q,
-            encoder=encoder(cfg.rights_model_path),
+            encoder=encoder(cfg.rights_model_path, cfg.rights_model_sha256),
             jurisdiction="TZ",
             audience=body.audience,
             as_of=today(),
@@ -162,8 +175,8 @@ def search(s: DB, body: Search) -> list[Card]:
 
 
 @lru_cache(maxsize=1)
-def encoder(path):
-    return local_encoder(Path(path))
+def encoder(path, digest):
+    return local_encoder(Path(path), digest)
 
 
 class Manifest(Input):

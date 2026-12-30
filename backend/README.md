@@ -64,3 +64,7 @@ The [NEXT-SMS integration guide](../document/messaging.md) covers credentials, s
 Run app.maintenance daily as the restricted runtime identity via a trusted scheduler (docker compose exec api python -m app.maintenance). It removes expired sessions, passes, aged invitations, resolved suggestions older than 90 days and aged expired SMS ciphertext. Unresolved suggestions require human follow-up; suppression hashes remain. Confirm actual retention policy with the controller.
 
 For offline signatures, provision a base64-encoded raw Ed25519 32-byte private key via SIGNING_KEY and independently distribute the matching public key to the frontend. Optional semantic retrieval uses the semantic dependency group and a vetted local multilingual E5 model snapshot via RIGHTS_MODEL_PATH. Calibrate RIGHTS_SIMILARITY_THRESHOLD on reviewed Kiswahili queries before enabling. No automatic model downloads or generative answers.
+
+## Finalization and production
+
+See [operations](../document/operations.md) and [security assessment](../document/security-assessment.md). Default runtime dependencies are transitive-version locked in requirements.lock. Local development Compose starts the notification/maintenance scheduler with outbound email disabled by default. The production template mounts external secrets, uses Caddy TLS and separate network roles. Do not deploy to an unowned domain or enable live providers before approval.

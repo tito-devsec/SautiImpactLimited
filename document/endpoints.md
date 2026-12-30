@@ -25,6 +25,7 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | PUT | `/api/v1/organizations/{org_id}/inventory/calendar` | Calendar | 200 OK | Staff |
 | GET | `/api/v1/organizations/{org_id}/inventory/calendar` | – | 200 Calendar[] | Staff |
 | GET | `/api/v1/organizations/{org_id}/inventory/forecast` | horizon, lead, buffer | 200 Estimate or Review | Staff |
+| GET | `/api/v1/organizations/{org_id}/inventory/forecast/evaluation` | horizon | 200 Experiment or Review | Staff |
 | POST | `/api/v1/organizations/{org_id}/needs` | Request, Idempotency-Key | 201 ID | Staff |
 | GET | `/api/v1/organizations/{org_id}/needs` | – | 200 Need[] | Staff |
 | GET | `/api/v1/organizations/{org_id}/partners` | – | 200 PartnerSummary[] | Staff |
@@ -56,7 +57,7 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | POST | `/api/v1/sms/subscriptions` | Enrollment | 201 State | Staff |
 | POST | `/api/v1/sms/subscriptions/{subscription_id}/commands` | Action | 200 State | Staff |
 | POST | `/api/v1/sms/simulate` | – | 200 Preview | Staff |
-| POST | `/api/v1/organizations/{org_id}/sync` | Upload | 200 Result | Staff |
+| POST | `/api/v1/organizations/{org_id}/sync` | app__modules__sync__Upload | 200 Result | Staff |
 | GET | `/api/v1/public/impact` | – | 200 Public | Public |
 | GET | `/api/v1/organizations/{org_id}/impact/school` | – | 200 Overview | Staff |
 | GET | `/api/v1/organizations/{org_id}/impact/partner` | – | 200 PartnerImpact | Staff |
@@ -64,6 +65,7 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | POST | `/api/v1/admin/impact/drafts/{draft_id}/publish` | – | 200 OK | Staff |
 | GET | `/api/v1/admin/audit` | limit, before | 200 Event[] | Staff |
 | PUT | `/api/v1/admin/staff/{staff_id}/active` | active | 200 OK | Staff |
+| GET | `/api/v1/admin/operations` | – | 200 Operations | Staff |
 | POST | `/api/v1/messaging/contacts` | Consent | 201 Enrolled | Staff |
 | GET | `/api/v1/messaging/contacts` | limit, offset | 200 Contact[] | Staff |
 | POST | `/api/v1/messaging/join-invitations` | – | 201 JoinInvitation | Staff |
@@ -80,8 +82,20 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | PUT | `/api/v1/messaging/templates/{template_id}` | approved | 200 OK | Staff |
 | GET | `/api/v1/messaging/deliveries` | limit, offset | 200 Delivery-Output[] | Staff |
 | POST | `/api/v1/messaging/nextsms/callback` | Callback | 200 OK | Public |
+| POST | `/api/v1/messaging/inbound/reply` | Reply, X-Gateway-Token | 200 ReplyResult | Public |
 | POST | `/api/v1/admin/staff/invitations` | Invitation | 201 InviteInfo | Staff |
 | POST | `/api/v1/admin/staff/{staff_id}/recovery` | – | 201 InviteInfo | Staff |
 | DELETE | `/api/v1/admin/staff/invitations/{invite_id}` | – | 200 OK | Staff |
 | POST | `/api/v1/auth/invitations/setup` | Claim | 200 Setup | Public |
 | POST | `/api/v1/auth/invitations/confirm` | Confirm | 200 OK | Public |
+| PUT | `/api/v1/organizations/{org_id}/notification-email` | Address | 200 MailStatus | Staff |
+| GET | `/api/v1/organizations/{org_id}/notification-email` | – | 200 MailStatus | Staff |
+| DELETE | `/api/v1/organizations/{org_id}/notification-email` | – | 200 OK | Staff |
+| PUT | `/api/v1/admin/organizations/{org_id}/notification-email` | Address | 200 MailStatus | Staff |
+| GET | `/api/v1/organizations/{org_id}/notifications` | limit, offset | 200 Notice[] | Staff |
+| PUT | `/api/v1/organizations/{org_id}/notifications/{notice_id}/acknowledge` | – | 200 OK | Staff |
+| POST | `/api/v1/admin/media` | app__modules__media__Upload | 201 Asset | Staff |
+| GET | `/api/v1/admin/media` | limit, offset | 200 Asset[] | Staff |
+| PUT | `/api/v1/admin/media/{asset_id}` | Approval | 200 OK | Staff |
+| GET | `/media/{filename}` | Range | 200 string | Public |
+| GET | `/api/v1/admin/media/{asset_id}/preview` | – | 200 string | Staff |
