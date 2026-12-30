@@ -11,8 +11,6 @@ import {
   Speech,
   LockKeyhole,
   Accessibility,
-  Pause,
-  Play,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import hero from "./images/hero.webp";
@@ -21,7 +19,7 @@ import teacher from "./images/school.webp";
 import kits from "./images/kits.webp";
 import trip from "./images/visit.webp";
 
-export function Hero() {
+export function Hero({ paused }: { paused: boolean }) {
   const t = useText(),
     [animated, animate] = useState(false);
   useEffect(() => {
@@ -30,16 +28,17 @@ export function Hero() {
     );
     const update = () =>
       animate(
-        motion.matches &&
+        !paused &&
+          motion.matches &&
           !(navigator as Navigator & { connection?: { saveData?: boolean } })
             .connection?.saveData,
       );
     update();
     motion.addEventListener("change", update);
     return () => motion.removeEventListener("change", update);
-  }, []);
+  }, [paused]);
   return (
-    <section className={"hero" + (animated ? " playing" : "")}>
+    <section className="hero">
       <img
         className="cover"
         fetchPriority="high"
@@ -77,17 +76,6 @@ export function Hero() {
           </CTA>
         </div>
       </div>
-      <button
-        className="motion"
-        onClick={() => animate(!animated)}
-        aria-label={
-          animated
-            ? t("Pause photos", "Sitisha picha")
-            : t("Play photos", "Endelea na picha")
-        }
-      >
-        {animated ? <Pause /> : <Play />}
-      </button>
     </section>
   );
 }
