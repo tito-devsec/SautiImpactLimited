@@ -1,8 +1,7 @@
 import { Link, useParams } from "react-router-dom";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   BookOpen,
-  GraduationCap,
   School,
   HandHeart,
   HeartHandshake,
@@ -20,7 +19,7 @@ import {
 } from "lucide-react";
 import { type T, type S, Block, Intro, CTA, Load, useText } from "./shared";
 import { RequestForm } from "./portal";
-import hero from "./images/hero.webp";
+import { Hero, About, Ways, ProgramGuide, Chapter } from "./features";
 import a from "./images/program-0.webp";
 import b from "./images/program-1.webp";
 import c from "./images/program-2.webp";
@@ -91,46 +90,46 @@ export const programs = (t: T) => [
 function Ages() {
   const t = useText();
   return (
-    <div className="ages wrap">
+    <div id="ages" className="ages wrap">
+      <h2>
+        {t("Who we support", "Tunaowasaidia")}
+        <small>
+          {t(
+            "Girls with disabilities in Tanzania",
+            "Wasichana wenye ulemavu Tanzania",
+          )}
+        </small>
+      </h2>
       {[
         [
-          BookOpen,
           "6–9",
           t("Early years", "Miaka ya awali"),
           t("Std 1–4 · Teacher & parent led", "Darasa 1–4 · Walimu na wazazi"),
         ],
         [
-          School,
           "10–12",
           t("Upper primary", "Msingi wa juu"),
           t("Standard 5–7", "Darasa la 5–7"),
         ],
         [
-          GraduationCap,
           "13–19",
           t("Secondary", "Sekondari"),
           t("O-Level & A-Level · Main focus", "Kidato 1–6 · Kipaumbele"),
         ],
-      ].map(([ico, age, name, desc]) => {
-        const Icon = ico as typeof BookOpen;
-        return (
-          <div key={String(age)}>
-            <Icon />
-            <div>
-              <strong>{String(name)}</strong>
-              <span>{t(String(age) + " years", "Miaka " + String(age))}</span>
-              <small>{String(desc)}</small>
-            </div>
-          </div>
-        );
-      })}
+      ].map(([age, name, desc]) => (
+        <div key={age}>
+          <strong>{age}</strong>
+          <b>{name}</b>
+          <small>{desc}</small>
+        </div>
+      ))}
     </div>
   );
 }
 function Cards() {
   const t = useText();
   return (
-    <div className="cards">
+    <div className="photos four">
       {programs(t).map(({ slug, title, age, img, copy, icon: Icon }) => (
         <Link key={slug} to={"/programs/" + slug}>
           <img loading="lazy" src={img} alt="" />
@@ -152,62 +151,68 @@ export function Home() {
   const t = useText();
   return (
     <>
-      <section className="hero">
-        <img
-          fetchPriority="high"
-          className="cover"
-          src={hero}
-          alt={t(
-            "Two students laughing together after class",
-            "Wanafunzi wawili wakicheka pamoja baada ya somo",
-          )}
-        />
-        <div className="wrap">
-          <div className="kicker">
-            <i />
-            {t("Inclusive education in Tanzania", "Elimu jumuishi Tanzania")}
-          </div>
-          <h1>
-            {t("Every girl.", "Kila msichana.")}
-            <br />
-            <em>{t("Every voice.", "Kila sauti.")}</em>
-          </h1>
-          <p>
-            {t(
-              "We help girls with disabilities stay in school, know their rights and be heard.",
-              "Tunawasaidia wasichana wenye ulemavu kuendelea na shule, kujua haki zao na kusikilizwa.",
-            )}
-          </p>
-          <div className="actions">
-            <CTA to="/partners" icon={HeartHandshake}>
-              {t("Partner with us", "Shirikiana nasi")}
-            </CTA>
-            <CTA to="/programs" icon={BookOpen} alt>
-              {t("Our programs", "Programu zetu")}
-            </CTA>
-          </div>
-        </div>
-      </section>
+      <Hero />
       <Ages />
-      <section className="wrap section split">
+      <div className="wrap section split lead">
         <h2>
           {t(
-            "What gets in the way of school?",
-            "Nini huzuia wasichana kusoma?",
+            "A girl knows what would help her stay in school. She deserves a way to ask.",
+            "Msichana anajua kitakachomsaidia kubaki shuleni. Anastahili nafasi ya kusema.",
           )}
         </h2>
-        <p>
-          {t(
-            "A lesson without interpretation. A toilet that a wheelchair cannot reach. A girl afraid to report violence or pressure to marry. Sauti brings girls, schools and trusted partners together to address these barriers.",
-            "Somo bila mkalimani. Choo kisichofikika kwa kiti cha magurudumu. Msichana anayeogopa kuripoti ukatili au shinikizo la kuolewa. Sauti huunganisha wasichana, shule na washirika ili kuondoa vikwazo hivi.",
-          )}
-        </p>
-      </section>
-      <div className="tint">
-        <Block title={t("Our programs", "Programu zetu")}>
-          <Cards />
-        </Block>
+        <div>
+          <p>
+            {t(
+              "A missing interpreter can mean sitting through a whole lesson without understanding it. An empty cupboard can mean asking a classmate for a pad. And a girl who fears bullying or pressure to marry needs someone she can speak to in confidence.",
+              "Bila mkalimani, msichana anaweza kukaa darasani bila kuelewa somo. Pedi zikiisha, huenda akalazimika kuomba kwa mwenzake. Akikabiliwa na uonevu au shinikizo la kuolewa, anahitaji mtu wa kumweleza kwa faragha.",
+            )}
+          </p>
+          <p>
+            {t(
+              "Sauti connects girls, families and teachers with people who can help. Our proposed pilot starts with girls’ secondary schools in Dar es Salaam.",
+              "Sauti inaunganisha wasichana, familia na walimu na watu wanaoweza kusaidia. Tunapanga kuanza na shule za sekondari za wasichana Dar es Salaam.",
+            )}
+          </p>
+          <Link to="/about#pilot">
+            {t("About the pilot", "Kuhusu majaribio")}
+          </Link>
+        </div>
       </div>
+      <section className="wrap section help reveal">
+        <h2>{t("Ways we help", "Tunavyosaidia")}</h2>
+        <div className="values">
+          {programs(t).map(({ slug, icon: Icon, title, copy }) => (
+            <article key={slug}>
+              <Icon />
+              <div>
+                <h3>{title}</h3>
+                <p>{copy}</p>
+                <Link to={"/programs/" + slug} aria-label={title}>
+                  {t("Explore program", "Soma zaidi")}
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section className="story reveal">
+        <img loading="lazy" src={c} alt="" />
+        <div className="wrap">
+          <h2>
+            {t("A place in every activity", "Nafasi katika kila shughuli")}
+          </h2>
+          <p>
+            {t(
+              "A class visit begins long before the bus arrives. Find out how schools and hosts can make the whole day accessible.",
+              "Ziara ya darasa huanza kabla ya basi kufika. Angalia jinsi shule na wenyeji wanavyoweza kumshirikisha kila mwanafunzi.",
+            )}
+          </p>
+          <CTA to="/programs/accessible-visits" icon={CalendarDays}>
+            {t("Accessible visits", "Ziara jumuishi")}
+          </CTA>
+        </div>
+      </section>
+      <Ways />
       <Block title={t("How it works", "Inavyofanya kazi")}>
         <div className="cols">
           {[
@@ -247,24 +252,13 @@ export function Home() {
           })}
         </div>
       </Block>
-      <section className="story">
-        <img loading="lazy" src={b} alt="" />
-        <div className="wrap">
-          <h2>{t("Starting in Dar es Salaam", "Tunaanzia Dar es Salaam")}</h2>
-          <p>
-            {t(
-              "Our proposed pilot focuses on girls’ secondary schools. Jangwani Girls Secondary School is one potential school. Participation has yet to be confirmed.",
-              "Tunapanga kuanza na shule za sekondari za wasichana. Jangwani ni mojawapo ya shule tunazopendekeza. Ushiriki bado haujathibitishwa.",
-            )}
-          </p>
-          <CTA to="/schools" icon={School}>
-            {t("Join the pilot", "Jiunge na majaribio")}
-          </CTA>
+      <section className="wrap section reveal">
+        <div className="sectionTitle">
+          <h2>{t("Upcoming events", "Matukio yajayo")}</h2>
+          <Link to="/events">{t("All visits", "Ziara zote")}</Link>
         </div>
-      </section>
-      <Block title={t("Upcoming accessible visits", "Ziara jumuishi zijazo")}>
         <EventList />
-      </Block>
+      </section>
       <div className="tint">
         <Block title={t("Our safeguarding promise", "Ahadi yetu ya ulinzi")}>
           <p>
@@ -297,10 +291,13 @@ export function Programs() {
           "Njia nne za kusaidia wasichana kushiriki shuleni.",
         )}
       />
-      <div className="wrap section">
+      <div className="section">
         <Cards />
       </div>
       <Ages />
+      <Block title={t("Upcoming events", "Matukio yajayo")}>
+        <EventList />
+      </Block>
     </>
   );
 }
@@ -313,7 +310,7 @@ export function ProgramPage() {
     <>
       <Intro title={p.title} copy={p.copy} />
       <div className="wrap section split">
-        <img src={p.img} alt="" />
+        <img className="detailPhoto" src={p.img} alt="" />
         <div>
           <h2>
             {t("Ages", "Miaka")} {p.age}
@@ -334,12 +331,27 @@ export function ProgramPage() {
           </div>
         </div>
       </div>
+      <ProgramGuide slug={p.slug} />
+      <div className="wrap section">
+        <Link to="/programs">{t("All programs", "Programu zote")}</Link>
+      </div>
     </>
   );
 }
 export function EventList({ partner = false }: { partner?: boolean }) {
   const t = useText(),
-    [offset, set] = useState(0);
+    [offset, set] = useState(0),
+    row = useRef<HTMLDivElement>(null);
+  const move = (sign: number) => {
+    const el = row.current;
+    if (el)
+      el.scrollBy({
+        left: sign * ((el.firstElementChild?.clientWidth || 0) + 16),
+        behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+  };
   return (
     <Load<S["PublicVisit"][]> path={"/public/events?offset=" + offset}>
       {(items) => (
@@ -352,22 +364,50 @@ export function EventList({ partner = false }: { partner?: boolean }) {
               )}
             </p>
           )}
-          <div className="cards visits">
-            {items.map((v) => (
-              <Link
-                key={v.id}
-                to={(partner ? "/partner" : "") + "/events/" + v.id}
+          {items.length > 1 && (
+            <div className="eventBtns">
+              <button
+                aria-label={t("Previous event", "Tukio lililopita")}
+                onClick={() => move(-1)}
               >
-                <div>
-                  <b>
-                    <CalendarDays />
-                    {date(v.starts_at, t)}
-                  </b>
+                <ChevronLeft />
+              </button>
+              <button
+                aria-label={t("Next event", "Tukio lijalo")}
+                onClick={() => move(1)}
+              >
+                <ChevronRight />
+              </button>
+            </div>
+          )}
+          <div ref={row} className="visits">
+            {items.map((v) => {
+              const format = (opts: Intl.DateTimeFormatOptions) =>
+                new Intl.DateTimeFormat(t("en-TZ", "sw-TZ"), {
+                  timeZone: "Africa/Dar_es_Salaam",
+                  ...opts,
+                }).format(new Date(v.starts_at));
+              return (
+                <Link
+                  key={v.id}
+                  to={(partner ? "/partner" : "") + "/events/" + v.id}
+                >
+                  <time dateTime={v.starts_at}>
+                    {format({ month: "short" })}
+                    <strong>{format({ day: "numeric" })}</strong>
+                    {format({
+                      hour: "numeric",
+                      minute: "2-digit",
+                      hour12: false,
+                    })}
+                  </time>
+                  <small>{date(v.starts_at, t)}</small>
                   <h3>{t(v.title_en, v.title_sw)}</h3>
                   <Features event={v} />
-                </div>
-              </Link>
-            ))}
+                  <b>{t("Visit details", "Maelezo ya ziara")}</b>
+                </Link>
+              );
+            })}
           </div>
           <Pager {...{ offset, set, count: items.length }} />
         </>
@@ -453,9 +493,11 @@ export function Events({ token }: { token?: string }) {
       <Block title={t("Upcoming events", "Matukio yajayo")}>
         <EventList partner={!!token} />
       </Block>
-      <Block title={t("Host a visit", "Andaa ziara")}>
-        <RequestForm type="event-requests" token={token} />
-      </Block>
+      <div id="host">
+        <Block title={t("Host a visit", "Andaa ziara")}>
+          <RequestForm type="event-requests" token={token} />
+        </Block>
+      </div>
     </>
   );
 }
@@ -477,7 +519,12 @@ export function Visit({ token }: { token?: string }) {
             </div>
             <div>
               <h2>{t("Join or support", "Shiriki au saidia")}</h2>
-              <RequestForm type="event-requests" visit={v.id} token={token} />
+              <RequestForm
+                key={v.id}
+                type="event-requests"
+                visit={v.id}
+                token={token}
+              />
             </div>
           </div>
         )}
@@ -559,9 +606,9 @@ export function Page({ page }: { page: string }) {
             "Tunachapisha simulizi zilizoidhinishwa bila kuwatambulisha watoto.",
           )}
         />
-        <Block title={t("Pilot updates", "Habari za majaribio")}>
+        <Chapter id="updates" title={t("Pilot updates", "Habari za majaribio")}>
           <Impact />
-        </Block>
+        </Chapter>
         <Block title={t("School stories", "Simulizi za shule")}>
           <Articles kind="stories" />
         </Block>
@@ -577,7 +624,10 @@ export function Page({ page }: { page: string }) {
             "Kila msichana ana haki ya kujisikia salama na kusikilizwa.",
           )}
         />
-        <Block title={t("Who gives permission?", "Nani anatoa ridhaa?")}>
+        <Chapter
+          id="consent"
+          title={t("Who gives permission?", "Nani anatoa ridhaa?")}
+        >
           <p>
             {t(
               "Ages 6–9 require parent or guardian consent. Teachers and parents manage support. Children do not sign in. Ages 10–19 use school-issued access with school consent.",
@@ -598,62 +648,20 @@ export function Page({ page }: { page: string }) {
               "Tunakusanya taarifa chache na kulinda ujumbe nyeti kwa usimbaji fiche. Uliza shule kuhusu kuondoa ridhaa. Kwa maswali ya faragha tumia fomu ya mawasiliano bila majina ya watoto au taarifa za siri.",
             )}
           </p>
+          <h3 id="access">{t("Accessibility", "Ufikivu")}</h3>
+          <p>
+            {t(
+              "Use the accessibility button in the header for large text and high contrast. Switch between English and Kiswahili on every page. If a page is hard to use, tell us which part you need help with.",
+              "Tumia kitufe cha ufikivu juu ya ukurasa kuongeza ukubwa wa maandishi au kubadili utofauti wa rangi. Unaweza kutumia Kiswahili au Kiingereza. Ukipata ugumu kwenye ukurasa, tuambie sehemu unayohitaji msaada.",
+            )}
+          </p>
           <CTA icon={Mail} to="/contact">
             {t("Contact Sauti", "Wasiliana na Sauti")}
           </CTA>
-        </Block>
+        </Chapter>
       </>
     );
-  if (page === "about")
-    return (
-      <>
-        <Intro
-          title={t("About Sauti", "Kuhusu Sauti")}
-          copy={t(
-            "Sauti means voice in Kiswahili. We work towards inclusive education for girls with disabilities in Tanzania.",
-            "Sauti hujitahidi kukuza elimu jumuishi kwa wasichana wenye ulemavu Tanzania.",
-          )}
-        />
-        <div className="wrap split section">
-          <img src={d} alt="" />
-          <div>
-            <h2>{t("Our mission", "Dhamira yetu")}</h2>
-            <p>
-              {t(
-                "Help girls stay in school through accessible learning, menstrual support and protection from violence and child marriage.",
-                "Kuwasaidia wasichana kuendelea na masomo kupitia elimu jumuishi, msaada wa hedhi na ulinzi dhidi ya ukatili na ndoa za utotoni.",
-              )}
-            </p>
-            <h3>{t("Our vision", "Maono yetu")}</h3>
-            <p>
-              {t(
-                "Every girl can learn, speak and participate safely.",
-                "Kila msichana ajifunze, aseme na ashiriki kwa usalama.",
-              )}
-            </p>
-            <h3>
-              {t(
-                "Why girls with disabilities?",
-                "Kwa nini wasichana wenye ulemavu?",
-              )}
-            </h3>
-            <p>
-              {t(
-                "Disability and gender barriers can overlap. We begin by listening, then work with families and schools to make support accessible.",
-                "Vikwazo vya ulemavu na jinsia vinaweza kuambatana. Tunaanza kwa kusikiliza na kushirikiana na familia na shule ili msaada ufikike.",
-              )}
-            </p>
-            <h3>{t("Our team", "Timu yetu")}</h3>
-            <p>
-              {t(
-                "Team profiles are being prepared.",
-                "Taarifa za timu zinaandaliwa.",
-              )}
-            </p>
-          </div>
-        </div>
-      </>
-    );
+  if (page === "about") return <About />;
   const school = page === "schools",
     contact = page === "contact";
   return (
@@ -706,7 +714,9 @@ export function Page({ page }: { page: string }) {
                   "Panga vifaa, tambua vikwazo vya ushiriki na ratibu ziara na washirika wa kuaminika.",
                 )}
               </p>
-              <h3>{t("Pilot requirements", "Mahitaji ya majaribio")}</h3>
+              <h3 id="requirements">
+                {t("Pilot requirements", "Mahitaji ya majaribio")}
+              </h3>
               <p>
                 {t(
                   "School leadership must designate a trained female focal teacher, provide a private accessible space and agree on consent and safeguarding procedures. The focal teacher handles requests discreetly and coordinates referrals with a welfare officer.",
@@ -744,7 +754,7 @@ export function Page({ page }: { page: string }) {
             </>
           )}
         </div>
-        <div>
+        <div id="apply">
           <h2>
             {school
               ? t("Join the pilot", "Jiunge na majaribio")

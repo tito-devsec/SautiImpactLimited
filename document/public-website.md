@@ -14,7 +14,7 @@ The existing events client uses school permissions. Keep it separate from the pu
 | Partner portal | No | No | None | Profile, request history, events, resources and impact |
 | Privacy, impact and contact | Aggregate API only | No | None | Consent information, reviewed stories, update feed and contact form |
 
-Follow the [reference](https://hopecancerresources.org/) for the transparent hero navigation, compact sticky header, disclosure menus, blue pill actions, overlapping band, editorial sections, image cards and footer. Sauti uses its own brand, illustrative imagery, locally bundled Outfit and DM Sans, reduced motion and a still hero to conserve data. No photograph documents participation. Jangwani is a possible pilot school. Publication requires agreement. No student registration or school dashboard is exposed here.
+Follow the [reference](https://hopecancerresources.org/) for the transparent hero navigation, compact sticky header, disclosure menus, blue pill actions, overlapping band, editorial sections, image cards and footer. Sauti uses its own brand, illustrative imagery, locally bundled Outfit and DM Sans, a pausable desktop photo transition and a still hero for small screens, data saving and reduced motion. No photograph documents participation. Jangwani is a possible pilot school. Publication requires agreement. No student registration or school dashboard is exposed here.
 
 ## Run and verify
 
@@ -22,7 +22,9 @@ Use [backend setup](../backend/README.md) with a disposable database. Apply Alem
 
 ## 2. Layout
 
-Files include frontend/website/main.tsx, style.css, shared.tsx, index.html and frontend/vite.web.ts. On /#/ scroll down and back. Use Tab, Escape, the mobile menu, SW/EN, large text and contrast. Confirm preferences survive reload. Check keyboard focus on route changes and reduced-motion mode. No external navigation service is needed.
+Files include frontend/website/main.tsx, style.css, shared.tsx, index.html and frontend/vite.web.ts. On /#/ scroll down and back. Use Tab, Escape, the mobile menu, SW/EN, large text and contrast. Confirm preferences survive reload. Check keyboard focus on route changes and reduced-motion mode. Open the Programs, Get involved and About menus before and after scrolling. Each desktop panel spans the viewport with small margins. At 1080 pixels and below open the full-screen menu and use touch to reach an individual program. Verify Our values and How it started land below the sticky bar. The contact area above the footer uses the same adult consent and POST /public/contact as the standalone form.
+
+For a repeatable browser test, build the connected website, install Python Playwright and its Chromium browser in a test environment, and from backend run `PYTHONPATH=. python ops/browser_public.py`. Use a fresh migrated DATABASE_URL ending in _test. Set CHROMIUM_PATH only if supplying your own Chromium executable. The test submits a synthetic adult contact to the local service, checks its receipt, opens desktop and mobile menus and covers Swahili high contrast, large text and reduced motion at 320, 390 and 768 pixels.
 
 ## 3. Home, programs and ages
 
