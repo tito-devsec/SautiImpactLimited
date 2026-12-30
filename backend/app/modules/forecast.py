@@ -114,3 +114,43 @@ def forecast(
     )
     result["alert"] = result["alert"] or early > 0
     return result
+
+
+class Experiment(BaseModel):
+    observations: int
+    holdout: int
+    baseline_mae: float
+    ridge_mae: float
+    candidate_improves: bool
+    projection: list[int]
+    model: Literal["ridge-lag-v1"]
+    auto_promote: Literal[False]
+
+
+@router.get("/forecast/evaluation")
+def evaluate_candidate(
+    s: DB, staff: School, horizon: int = Query(7, ge=1, le=14)
+) -> Experiment | Review:
+    """Evaluate only verified complete aggregate service days. No individual learner prediction."""
+    from ..model_eval import evaluate
+
+    data = rows(
+        s,
+        """SELECT d.day,d.open,d.unmet,coalesce(sum(m.units),0) issued
+      FROM day_close d LEFT JOIN movement m ON m.org=d.org AND m.day=d.day AND m.kind='issue'
+      WHERE d.org=:o GROUP BY d.org,d.day ORDER BY d.day DESC LIMIT 366""",
+        o=staff.org,
+    )
+    if not data or data[0]["day"] < today() - timedelta(days=1):
+        return Review(state="review", reason="stale_history")
+    recent = []
+    for i, r in enumerate(data):
+        if r["day"] != data[0]["day"] - timedelta(days=i):
+            break  # never bridge an unknown date
+        if r["open"]:
+            recent.append(r["issued"] + r["unmet"])
+    if len(recent) < 56:
+        return Review(state="review", reason="incomplete_history")
+    if not any(recent):
+        return Review(state="review", reason="zero_observed_demand")
+    return Experiment(**evaluate(list(reversed(recent)), horizon))

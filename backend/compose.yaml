@@ -43,7 +43,31 @@ services:
       SMS_WORKER_INTERVAL: ${SMS_WORKER_INTERVAL:-60}
       ENVIRONMENT: ${ENVIRONMENT:-development}
       SIGNING_KEY: ${SIGNING_KEY:-}
+      RATE_LIMIT_KEY: ${RATE_LIMIT_KEY:-}
+      PREVIOUS_ENCRYPTION_KEYS: ${PREVIOUS_ENCRYPTION_KEYS:-}
+      PREVIOUS_SMS_ENCRYPTION_KEYS: ${PREVIOUS_SMS_ENCRYPTION_KEYS:-}
     ports: ["127.0.0.1:8000:8000"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  scheduler:
+    build: .
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      <<: *runtime_settings
+      SIGNING_KEY: ""
+      EMAIL_MODE: ${EMAIL_MODE:-disabled}
+      EMAIL_LIVE_APPROVED: ${EMAIL_LIVE_APPROVED:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_SENDER: ${SMTP_SENDER:-}
+      EMAIL_DAILY_LIMIT: ${EMAIL_DAILY_LIMIT:-100}
+      SCHEDULER_INTERVAL: ${SCHEDULER_INTERVAL:-60}
+    command: ["python","-m","app.scheduler"]
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]

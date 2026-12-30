@@ -4,5 +4,6 @@
 !migrations/
 !migrations/**
 !pyproject.toml
+!requirements.lock
 !alembic.ini
 **/__pycache__/

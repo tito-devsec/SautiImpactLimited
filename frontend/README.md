@@ -16,3 +16,9 @@ npx --yes -p typescript tsc --noEmit --strict --lib es2022,dom src/api.d.ts
 ```
 
 Start with the public lesson pack, staff sign-in, organization selector and daily close. A student kiosk must run separately from privileged sessions. Keep staff credentials in memory only. Store only explicitly approved lesson packs and non-sensitive queued aggregates offline. Use the manual retry flow when background sync is unavailable.
+
+## Offline client (implemented integration slice)
+
+The reusable TypeScript client verifies signed packs using an independently pinned Ed25519 public key and IndexedDB, persists only explicit aggregate assessment fields, and reconciles acknowledgements by actor and organization. Service worker caches the static fallback shell only and signals an active signed-in client on supported Background Sync events. Manual sync remains available; no bearer is stored in the browser database or service worker. The /offline.html demonstration is for public lessons; it is not a full role-based React dashboard. Configure the deployed public key independently; do not bundle private keys.
+
+Install locked dev tools with npm ci --ignore-scripts, run npm run generate, npm run build:offline and npm test. The offline shell is served by the production reverse proxy.

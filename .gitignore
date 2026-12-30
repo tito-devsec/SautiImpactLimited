@@ -17,3 +17,11 @@ __pycache__/
 node_modules/
 dist/
 .DS_Store
+
+*.egg-info/
+build/
+secrets/
+backups/
+*.pgdump.gpg
+
+.offline-build/
