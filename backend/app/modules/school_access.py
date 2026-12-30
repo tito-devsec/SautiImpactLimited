@@ -220,6 +220,11 @@ def consent(s: DB, user: User, school_id: UUID, learner_id: UUID, body: ConsentU
         execute(s, "UPDATE portal_account SET active=false WHERE learner_id=:i", i=learner_id)
         execute(
             s,
+            "UPDATE pad_request SET status='cancelled',updated=now() WHERE learner_id=:i AND status IN ('pending','approved')",
+            i=learner_id,
+        )
+        execute(
+            s,
             "DELETE FROM portal_session WHERE account_id IN (SELECT id FROM portal_account WHERE learner_id=:i)",
             i=learner_id,
         )
