@@ -15,6 +15,7 @@ def test_contract_and_access(c):
         "/media/{filename}",
         "/ready",
         "/api/v1/auth/login",
+        "/api/v1/portal/login",
         "/api/v1/auth/invitations/setup",
         "/api/v1/auth/invitations/confirm",
         "/api/v1/packs/{locale}/manifest",

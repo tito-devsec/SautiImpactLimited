@@ -25,3 +25,5 @@ backups/
 *.pgdump.gpg
 
 .offline-build/
+
+frontend/public/events/

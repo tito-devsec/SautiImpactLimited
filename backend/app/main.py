@@ -19,6 +19,7 @@ from .modules import (
     analytics,
     auth,
     education,
+    events,
     forecast,
     inventory,
     lessons,
@@ -28,6 +29,7 @@ from .modules import (
     onboarding,
     organizations,
     partners,
+    school_access,
     sms,
     sync,
     voice,
@@ -181,6 +183,8 @@ app.include_router(messaging.router)
 app.include_router(onboarding.router)
 app.include_router(notifications.router)
 app.include_router(media.router)
+app.include_router(school_access.router)
+app.include_router(events.router)
 
 
 class BodyLimit:

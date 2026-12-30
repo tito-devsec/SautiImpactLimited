@@ -77,6 +77,20 @@ def generate(day=None):
             != now.astimezone(ZoneInfo("Africa/Dar_es_Salaam")).date()
         ):
             execute(s, "SELECT public.sauti_retention()")
+            execute(s, "DELETE FROM portal_session WHERE expires<=now()")
+            execute(s, "DELETE FROM portal_notice WHERE created<now()-interval '90 days'")
+            expired = one(
+                s,
+                "SELECT 1 FROM event_rsvp r JOIN accessible_event e ON e.id=r.event_id JOIN learner_profile l ON l.id=r.learner_id WHERE NOT r.support_erased AND (e.starts_at<now()-interval '30 days' OR NOT l.active OR l.consent_until<:d) LIMIT 1",
+                d=today(),
+            )
+            if expired:
+                execute(
+                    s,
+                    "UPDATE event_rsvp r SET support_cipher=:empty,support_erased=true FROM accessible_event e,learner_profile l WHERE e.id=r.event_id AND l.id=r.learner_id AND NOT r.support_erased AND (e.starts_at<now()-interval '30 days' OR NOT l.active OR l.consent_until<:d)",
+                    empty=staff_cipher().encrypt(b"[]"),
+                    d=today(),
+                )
             mark(s, "retention")
         execute(s, "DELETE FROM request_budget WHERE minute<floor(extract(epoch from now())/60)-10")
         execute(
