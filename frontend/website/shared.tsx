@@ -1,0 +1,43 @@
+/// <reference types="vite/client" />
+import {createContext,useContext,useEffect,useState,type ReactNode} from 'react'
+import {Link} from 'react-router-dom'
+import {RefreshCw, type LucideIcon} from 'lucide-react'
+import type {components} from '../src/api'
+export type S=components['schemas']
+export type T=(en:string,sw:string)=>string
+export const Language=createContext<T>((en)=>en)
+export const useText=()=>useContext(Language)
+export const preview=import.meta.env.MODE==='preview'
+export class Failure extends Error{}
+export async function api<T>(path:string,token='',body?:unknown,method=body?'POST':'GET'):Promise<T>{
+ if(preview)throw new Failure('preview')
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),18000)
+ try{
+ const res=await fetch('/api/v1'+path,{method,signal:ctrl.signal,cache:'no-store',headers:{...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined})
+ const data=await res.json().catch(()=>null)
+ if(!res.ok||!data)throw new Failure(data?.code||'unavailable')
+ return data
+ }finally{clearTimeout(timer)}
+}
+export function errorText(e:unknown,t:T){
+ const code=e instanceof Failure?e.message:''
+ if(code==='preview')return t('Private preview. Live services are disconnected.','Onyesho la faragha. Huduma za moja kwa moja hazijaunganishwa.')
+ if(code==='retry_later')return t('Too many attempts. Please wait before trying again.','Umejaribu mara nyingi. Subiri kisha ujaribu tena.')
+ if(code==='invalid_input')return t('Check the information you entered.','Hakiki taarifa ulizoandika.')
+ if(code==='partner_required')return t('A verified partner account is required.','Unahitaji akaunti ya mshirika iliyothibitishwa.')
+ if(code==='invalid_credentials')return t('Check your username, password and verification code.','Hakiki jina la mtumiaji, nenosiri na msimbo.')
+ if(code==='invite_unavailable'||code==='setup_already_started')return t('This invitation is unavailable. Contact Sauti for a new invitation.','Mwaliko hautumiki. Wasiliana na Sauti upate mwingine.')
+ if(code==='visit_unavailable')return t('This event is no longer available.','Tukio hili halipatikani tena.')
+ return t('Could not reach this service. Please try again.','Huduma haipatikani. Tafadhali jaribu tena.')
+}
+export function Load<A>({path,token='',children}:{path:string,token?:string,children:(data:A)=>ReactNode}){
+ const t=useText(),[tryNo,retry]=useState(0),[result,set]=useState<{data?:A,error?:unknown}>({})
+ useEffect(()=>{let live=true;set({});api<A>(path,token).then(data=>{if(live)set({data})}).catch(error=>{if(live)set({error})});return()=>{live=false}},[path,token,tryNo])
+ if(result.error)return <div role="status" className="notice">{errorText(result.error,t)} {!preview&&<button className="plain" onClick={()=>retry(tryNo+1)}><RefreshCw/>{t('Retry','Jaribu tena')}</button>}</div>
+ return result.data===undefined?<p role="status">{t('Loading…','Inapakia…')}</p>:<>{children(result.data)}</>
+}
+export function CTA({to,icon:Icon,children,alt=false}:{to:string,icon:LucideIcon,children:ReactNode,alt?:boolean}){
+ return <Link className={'btn '+(alt?'alt':'')} to={to}><Icon/>{children}</Link>
+}
+export function Intro({title,copy}:{title:string,copy:string}){return <div className="intro"><div className="wrap"><h1>{title}</h1><p>{copy}</p></div></div>}
+export function Block({title,children}:{title:string,children:ReactNode}){return <section className="wrap section"><h2>{title}</h2>{children}</section>}

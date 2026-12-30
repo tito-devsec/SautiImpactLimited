@@ -27,3 +27,4 @@ backups/
 .offline-build/
 
 frontend/public/events/
+frontend/public/site/
