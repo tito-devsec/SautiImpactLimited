@@ -658,7 +658,6 @@ header.stuck .bar {
 .photos a:after,
 .connect:after,
 .intro:after,
-.hero:before,
 .intro:before,
 .ages:before {
   content: "";
@@ -672,7 +671,6 @@ header.stuck .bar {
     linear-gradient(180deg, #05132475, transparent 30%),
     linear-gradient(90deg, #0b182ab5, #09192b48 56%, #07152720);
 }
-.hero:before,
 .ages:before {
   background: #177eb3;
   mask: url("../public/brand/sauti-white.svg") left center/auto 100% no-repeat;
@@ -1192,7 +1190,6 @@ footer > small a {
 .contrast .photos a:after {
   background: #000e;
 }
-.contrast .hero:before,
 .contrast .ages:before,
 .contrast .intro:before,
 .contrast .intro:after,
@@ -1317,27 +1314,22 @@ footer > small a {
     position: fixed;
     inset: 0;
     align-items: flex-start;
-    height: 100%;
+    height: 100dvh;
     padding-top: 12px;
     background: #0e1829;
     color: white;
     pointer-events: auto;
   }
-  .expanded .bar:before {
-    content: "";
-    position: absolute;
-    inset: 23% 0 0 46%;
-    background: #1b7aaf;
-    opacity: 0.31;
-    mask: url("../public/brand/sauti-white.svg") left center/auto 100% no-repeat;
-    pointer-events: none;
-  }
   .expanded .logo {
     margin-top: 7px;
   }
-  .expanded nav {
+  header.expanded nav {
     position: absolute;
     inset: var(--height) 0 0;
+    translate: none;
+    width: auto;
+    max-width: 100%;
+    color: white;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -1345,7 +1337,7 @@ footer > small a {
     white-space: normal;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 4vh 7vw 5rem;
+    padding: 4vh 7vw max(3rem, env(safe-area-inset-bottom));
   }
   header .mobileOnly {
     display: flex;
@@ -1359,7 +1351,7 @@ footer > small a {
     padding: 0.5em 0;
     border-bottom: 1px solid #ffffff42;
     flex-shrink: 0;
-    min-height: 0;
+    min-height: 48px;
     font-size: clamp(1.45rem, 4.7vw, 2.2rem);
   }
   .menu > button[aria-expanded="true"] {
@@ -1403,10 +1395,6 @@ footer > small a {
   }
   .hero h1 {
     font-size: 7.2vw;
-  }
-  .hero:before {
-    left: 78%;
-    top: 22%;
   }
   .values,
   .directory {
@@ -1492,7 +1480,6 @@ footer > small a {
       #06192bfa
     );
   }
-  .hero:before,
   .second {
     display: none;
   }

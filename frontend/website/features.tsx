@@ -292,6 +292,29 @@ export function About() {
           </div>
         </div>
       </Chapter>
+      <Chapter id="founder" title={t("About the founder", "Kuhusu mwanzilishi")}>
+        <div className="split founder">
+          <div>
+            <h3>Tito Oscar Mwaisengela</h3>
+            <p>{t("Founder & software developer", "Mwanzilishi na mtengenezaji wa programu")}</p>
+          </div>
+          <div>
+            <p>
+              {t(
+                "Tito is a software developer based in Dar es Salaam with a background in full-stack development and cybersecurity. He founded Sauti to help schools and communities make it easier for girls with disabilities to access support, learn about their rights and be heard.",
+                "Tito ni mtengenezaji wa programu anayeishi Dar es Salaam mwenye uzoefu wa kutengeneza mifumo ya programu na usalama wa kidijitali. Alianzisha Sauti kusaidia shule na jamii kuwawezesha wasichana wenye ulemavu kupata msaada, kujifunza haki zao na kusikilizwa.",
+              )}
+            </p>
+            <p>
+              {t(
+                "His approach brings together accessible technology, privacy and practical school-based services. Sauti's goal is to develop open-source tools that schools and their partners can use even where internet access and access to personal phones are limited.",
+                "Mtazamo wake unaunganisha teknolojia inayofikika kwa wote, faragha na huduma zinazotolewa shuleni. Lengo la Sauti ni kutengeneza programu huria ambazo shule na washirika wao wanaweza kutumia hata pale ambapo intaneti na simu binafsi hazipatikani kwa urahisi.",
+              )}
+            </p>
+            <Link to="/contact">{t("Contact Sauti", "Wasiliana na Sauti")}</Link>
+          </div>
+        </div>
+      </Chapter>
       <Chapter id="team" title={t("Our team", "Timu yetu")}>
         <p>
           {t(

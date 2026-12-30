@@ -259,6 +259,7 @@ function navigation(t: T): Group[] {
           ["/about", t("Our story", "Historia yetu")],
           ["/about#vision", t("Our vision", "Maono yetu")],
           ["/about#values", t("Our values", "Maadili yetu")],
+          ["/about#founder", t("About the founder", "Kuhusu mwanzilishi")],
           ["/about#team", t("Our team", "Timu yetu")],
         ],
         [
@@ -315,7 +316,9 @@ function Header({
   useEffect(() => {
     if (!mobile) return;
     document.body.style.overflow = "hidden";
-    ref.current?.querySelector<HTMLButtonElement>("nav button")?.focus();
+    ref.current
+      ?.querySelector<HTMLButtonElement>("nav button")
+      ?.focus({ preventScroll: true });
     return () => {
       document.body.style.overflow = "";
     };
