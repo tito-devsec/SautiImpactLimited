@@ -11,7 +11,7 @@
 - Record school approval, controller responsibilities, privacy risk assessment, applicable registration and transfer requirements, permissions for each media asset and agreed deletion windows. Obtain appropriate guardian authorization and learner assent for children. Adults give their own consent.
 - Review the safeguarding plan with trained staff and an independent contact outside the school. Provide an accessible route if school staff are implicated. Display support information before participation. Disable the feature if trained coverage is unavailable.
 - Test Kiswahili text, captions, sign-language content, audio privacy, screen readers, keyboard access and shared-device reset with qualified reviewers. Keep paper participation available. A school without accessible facilities needs practical support even if a knowledge quiz scores well.
-- Use invented UUIDs throughout SMS simulation. Before integrating a provider, verify the recipient and relationship, assess shared phone risks, define quiet hours and costs, authenticate webhooks, prevent replays and test revocation against in-flight jobs. Never join telephone records to school answers.
+- Use invented UUIDs throughout SMS simulation and an operator-owned test recipient in sandbox. Before enabling live NEXT-SMS, verify the recipient and relationship, assess shared phone risks, define quiet hours and costs, authenticate webhooks, prevent replays and test revocation against in-flight jobs. Never join telephone records to school answers.
 
 ## Deployment runbook
 
@@ -19,4 +19,4 @@
 2. Restrict ingress to TLS and the intended web origin. Configure request-size limits, rate limits, timeout budgets, protected documentation and no body or query logging. Reconcile the default development permissions against actual service roles.
 3. Take a backup. Apply migrations once with the migration identity. Verify runtime grants, tenant policies, database connectivity and audit writes. Start the non-owner API, then check /health, /ready and /api/v1/public/impact. Monitor error rates, connection pressure, failed sign-ins, late closures and mismatched deliveries.
 4. If checks fail, stop writes and outbound jobs. Restore a compatible image. Restore the backup into an isolated database if needed. Downgrade migrations only after validating loss and compatibility. Reconcile missing movements, pledges, withdrawals and revoked credentials before reopening.
-5. Record checks, owner, times and decision privately. Report incidents using [SECURITY.md](../SECURITY.md). Never publish personal evidence in GitHub issues.
+5. Do not enable the messaging worker before the [provider checklist](messaging.md) is complete. Run app.maintenance daily through a restricted trusted scheduler. Record checks, owner, times and decision privately. Report incidents using [SECURITY.md](../SECURITY.md). Never publish personal evidence in GitHub issues.

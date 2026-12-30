@@ -1,11 +1,11 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
 
 from ..common import DB, today
-from ..db import rows
+from ..db import one, rows
 from ..planning import Day, Plan, plan
 from .inventory import balance
 from .organizations import School
@@ -26,6 +26,10 @@ class Estimate(BaseModel):
     uncovered: int
     alert: bool
     provisional: bool
+    service_days: int
+    scheduled: int
+    early_gap: int
+    estimated_need_by: date | None
 
 
 @router.get("/forecast")
@@ -57,23 +61,56 @@ def forecast(
             if day in dates
             else Day(day=day, issued=0, unmet=0, open=True, complete=False)
         )
-    scheduled = sum(
-        r["pending"]
+    arrivals = rows(
+        s,
+        """SELECT p.eta,p.units-p.received pending FROM pledge p JOIN need n ON n.id=p.need_id JOIN organization o ON o.id=p.ngo WHERE n.school=:o AND n.kind='pads' AND NOT n.cancelled AND NOT p.cancelled AND o.verified AND p.eta BETWEEN :now AND :end""",
+        o=staff.org,
+        now=today(),
+        end=today() + timedelta(days=horizon - 1),
+    )
+    overrides = {
+        r["day"]: r["open"]
         for r in rows(
             s,
-            """SELECT p.units-p.received pending FROM pledge p JOIN need n ON n.id=p.need_id WHERE n.school=:o AND n.kind='pads' AND p.eta BETWEEN :now AND :end""",
+            "SELECT day,open FROM service_calendar WHERE org=:o AND day>=:d",
             o=staff.org,
-            now=today(),
-            end=today() + timedelta(days=horizon - 1),
+            d=today(),
         )
-    )
-    return plan(
+    }
+    mode = one(s, "SELECT mode FROM organization WHERE id=:o", o=staff.org)["mode"]
+    dates = [today() + timedelta(days=n) for n in range(horizon)]
+    service = [d for d in dates if overrides.get(d, mode != "day" or d.weekday() < 5)]
+    scheduled = sum(r["pending"] for r in arrivals)
+    result = plan(
         Plan(
             stock=current.stock,
             scheduled=scheduled,
             days=series,
-            horizon=horizon,
+            horizon=max(1, len(service)),
             lead=lead,
             buffer=buffer,
         )
     )
+    if result["state"] != "estimate":
+        return result
+    from math import ceil
+
+    demand = 0
+    received = 0
+    early = 0
+    required = None
+    for d in dates:
+        received += sum(r["pending"] for r in arrivals if r["eta"] == d)
+        if d in service:
+            demand += 1
+            gap = max(0, ceil(result["daily"] * demand - 1e-9) - current.stock - received)
+            if gap and required is None:
+                required = d
+            early = max(early, gap)
+    if not service:
+        result.update(gross_gap=0, uncovered=0)
+    result.update(
+        service_days=len(service), scheduled=scheduled, early_gap=early, estimated_need_by=required
+    )
+    result["alert"] = result["alert"] or early > 0
+    return result

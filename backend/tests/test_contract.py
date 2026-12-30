@@ -14,11 +14,18 @@ def test_contract_and_access(c):
         "/health",
         "/ready",
         "/api/v1/auth/login",
+        "/api/v1/auth/invitations/setup",
+        "/api/v1/auth/invitations/confirm",
+        "/api/v1/packs/{locale}/manifest",
         "/api/v1/public/impact",
         "/api/v1/voice",
         "/api/v1/voice/status",
         "/api/v1/packs/{locale}",
         "/api/v1/rights/search",
+        "/api/v1/messaging/withdraw",
+        "/api/v1/messaging/join",
+        "/api/v1/messaging/nextsms/callback",
+        "/api/v1/messaging/inbound/opt-out",
     }
     for path, methods in schema["paths"].items():
         for op in methods.values():

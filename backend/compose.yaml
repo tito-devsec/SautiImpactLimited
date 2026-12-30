@@ -27,10 +27,38 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
-    environment:
+    environment: &runtime_settings
       DATABASE_URL: postgresql+psycopg://sauti_runtime:${RUNTIME_PASSWORD}@db/sauti
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY}
+      SMS_MODE: ${SMS_MODE:-disabled}
+      SMS_LIVE_APPROVED: ${SMS_LIVE_APPROVED:-false}
+      SMS_ENCRYPTION_KEY: ${SMS_ENCRYPTION_KEY:-}
+      SMS_PHONE_KEY: ${SMS_PHONE_KEY:-}
+      NEXTSMS_CALLBACK_TOKEN: ${NEXTSMS_CALLBACK_TOKEN:-}
+      NEXTSMS_SENDER: ${NEXTSMS_SENDER:-}
+      SMS_STOP_NUMBER: ${SMS_STOP_NUMBER:-}
+      SMS_INBOUND_TOKEN: ${SMS_INBOUND_TOKEN:-}
+      SMS_DAILY_LIMIT: ${SMS_DAILY_LIMIT:-100}
+      SMS_HOUR: ${SMS_HOUR:-9}
+      SMS_WORKER_INTERVAL: ${SMS_WORKER_INTERVAL:-60}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      SIGNING_KEY: ${SIGNING_KEY:-}
     ports: ["127.0.0.1:8000:8000"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  sms-worker:
+    profiles: ["messaging"]
+    build: .
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      <<: *runtime_settings
+      NEXTSMS_API_TOKEN: ${NEXTSMS_API_TOKEN:-}
+      NEXTSMS_TEST_RECIPIENT: ${NEXTSMS_TEST_RECIPIENT:-}
+      SIGNING_KEY: ""
+    command: ["python","-m","app.sms_worker"]
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]

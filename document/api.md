@@ -44,7 +44,7 @@ In the rest of the guide, organizational calls are relative to /api/v1/organizat
 | Matron | POST /pledges/{pledge_id}/receipts | `{"units":60,"reference":"<delivery UUID>"}`. Keep the same delivery reference for retries. |
 | Head or coordinator | GET /impact/school or /impact/partner | Private aggregates scoped to the current institution. |
 
-A pledge reserves need without changing physical stock. A verified receipt increases the ledger once. Expired commitments release undelivered units. Review late deliveries manually. In this pilot one unit is one pad. Workshops use kind workshop, topic hygiene, access or rights, units 1. A pledge proposes the visit date. Obtain separate human clearance and supervision before a visit. The head records completion on the agreed date. The API does not clear visitors.
+A pledge reserves need without changing physical stock. A verified receipt increases the ledger once. Expired commitments release undelivered units. Review late deliveries manually. In this pilot one unit is one pad. Workshops use kind workshop, topic hygiene, access or rights, units 1. A pledge proposes the visit date. Obtain separate human clearance and supervision before a visit. The head records completion on the agreed date. Safeguarding staff attest clearance using PUT /visits/{pledge_id}/clearance; completion requires it and rescheduling resets it.
 
 ## Lessons and feedback
 
@@ -79,6 +79,15 @@ Send at most 25 commands per batch. Delete only acknowledged entries. Hold confl
 
 ## Messaging and reporting
 
-Only admins may simulate /api/v1/sms operations. Supply invented UUIDs for endpoint and proof, a topic and an expiry. A different administrator must confirm. ACHA and STOP are repeatable. Simulate reserves one slot per active subscriber per day. The demo sends nothing and never needs a telephone number. Real enrollment, guardian verification, two-way callbacks and provider integration are deferred.
+The legacy /api/v1/sms routes are synthetic-only. Integrate /api/v1/messaging for actual enrollment and delivery. See [the NEXT-SMS guide](messaging.md) for endpoint flows, recipient states, configuration and callback contract. Provider secrets never reach a browser.
 
-GET /api/v1/public/impact exposes approved card count, retrieval time and unpublished outcomes. Display an unpublished state when outcomes are null. Do not display zero beneficiaries or expose private activity.
+GET /api/v1/public/impact exposes a live approved card count and, after independent disclosure review, a rounded network-wide lower bound on confirmed pads. No school names, learner participation, SMS contacts or feedback are exposed. In a one-school pilot outcomes stays null; show “not published,” not zero.
+
+## Additional operations
+
+- Staff invitations: Admin POST /admin/staff/invitations, privately hand the token to the adult, then public POST /auth/invitations/setup and /auth/invitations/confirm. Recovery POST /admin/staff/{staff_id}/recovery immediately suspends a non-admin account and revokes sessions; confirm the new authenticator to resume.
+- Corrections: Matron POST /inventory/adjustments with kind adjust_in or adjust_out, units and reason. A different head PUT /inventory/adjustments/{id}?approved=true appends a current-day ledger entry. Original entries remain.
+- Service planning: Head PUT /inventory/calendar with day and open. GET calendar shows explicit overrides. Forecast includes service_days, scheduled, early_gap and estimated_need_by; all remain school-level estimates.
+- Assistance: head can cancel a need; coordinator can cancel or reschedule a commitment subject to allocation limits. Existing receipts are preserved. GET /opportunities/{need_id}/school reveals institutional details only to the invited verified NGO after head approval.
+- Offline: GET /packs/{locale}/manifest?audience=14-17 returns base64 payload and Ed25519 signature over exact UTF-8 bytes, SHA-256 and key ID. Independently pin the trusted public key. Decode and verify before storing; reject expired packages (expiry is exclusive EAT date), invalid signature, audience mismatch and digest mismatch. Remove stale packages on reconnection.
+- Public reporting: Admin POST /admin/impact/drafts creates a candidate rounded lower bound only if aggregate thresholds pass. A different authorized reviewer independently checks disclosure risk before POST /admin/impact/drafts/{id}/publish. Do not allow subgroup or frequent releases.

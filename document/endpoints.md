@@ -19,6 +19,11 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | GET | `/api/v1/organizations/{org_id}/inventory/movements` | limit, offset | 200 Entry[] | Staff |
 | GET | `/api/v1/organizations/{org_id}/inventory/balance` | – | 200 Balance | Staff |
 | POST | `/api/v1/organizations/{org_id}/inventory/close-day` | Close, Idempotency-Key | 200 OK | Staff |
+| POST | `/api/v1/organizations/{org_id}/inventory/adjustments` | Adjustment, Idempotency-Key | 201 ID | Staff |
+| GET | `/api/v1/organizations/{org_id}/inventory/adjustments` | limit, offset | 200 AdjustmentView[] | Staff |
+| PUT | `/api/v1/organizations/{org_id}/inventory/adjustments/{adjustment_id}` | approved | 200 AdjustmentView | Staff |
+| PUT | `/api/v1/organizations/{org_id}/inventory/calendar` | Calendar | 200 OK | Staff |
+| GET | `/api/v1/organizations/{org_id}/inventory/calendar` | – | 200 Calendar[] | Staff |
 | GET | `/api/v1/organizations/{org_id}/inventory/forecast` | horizon, lead, buffer | 200 Estimate or Review | Staff |
 | POST | `/api/v1/organizations/{org_id}/needs` | Request, Idempotency-Key | 201 ID | Staff |
 | GET | `/api/v1/organizations/{org_id}/needs` | – | 200 Need[] | Staff |
@@ -28,8 +33,13 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | POST | `/api/v1/organizations/{org_id}/opportunities/{need_id}/pledges` | Offer, Idempotency-Key | 201 ID | Staff |
 | GET | `/api/v1/organizations/{org_id}/pledges` | – | 200 Pledge[] | Staff |
 | GET | `/api/v1/organizations/{org_id}/commitments` | – | 200 Pledge[] | Staff |
-| POST | `/api/v1/organizations/{org_id}/pledges/{pledge_id}/receipts` | Delivery, Idempotency-Key | 201 ID | Staff |
+| POST | `/api/v1/organizations/{org_id}/pledges/{pledge_id}/receipts` | Delivery-Input, Idempotency-Key | 201 ID | Staff |
 | POST | `/api/v1/organizations/{org_id}/visits/{pledge_id}/complete` | – | 200 OK | Staff |
+| GET | `/api/v1/organizations/{org_id}/opportunities/{need_id}/school` | – | 200 PartnerSummary | Staff |
+| POST | `/api/v1/organizations/{org_id}/needs/{need_id}/cancel` | – | 200 OK | Staff |
+| POST | `/api/v1/organizations/{org_id}/commitments/{pledge_id}/cancel` | – | 200 OK | Staff |
+| PUT | `/api/v1/organizations/{org_id}/commitments/{pledge_id}/schedule` | Reschedule | 200 OK | Staff |
+| PUT | `/api/v1/organizations/{org_id}/visits/{pledge_id}/clearance` | Clearance | 200 OK | Staff |
 | POST | `/api/v1/organizations/{org_id}/passes` | – | 201 AccessCode | Staff |
 | POST | `/api/v1/voice` | Feedback | 201 AccessCode | Public |
 | POST | `/api/v1/voice/status` | Ticket | 200 Status | Public |
@@ -40,6 +50,7 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | PUT | `/api/v1/lessons/{lesson_id}/approval` | approved | 200 OK | Staff |
 | GET | `/api/v1/packs/{locale}` | audience, topic | 200 Card[] | Public |
 | POST | `/api/v1/rights/search` | Search | 200 Card[] | Public |
+| GET | `/api/v1/packs/{locale}/manifest` | audience, topic | 200 Manifest | Public |
 | POST | `/api/v1/organizations/{org_id}/assessments` | Batch, Idempotency-Key | 201 Gap | Staff |
 | GET | `/api/v1/organizations/{org_id}/assessments` | – | 200 Gap[] | Staff |
 | POST | `/api/v1/sms/subscriptions` | Enrollment | 201 State | Staff |
@@ -49,5 +60,28 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | GET | `/api/v1/public/impact` | – | 200 Public | Public |
 | GET | `/api/v1/organizations/{org_id}/impact/school` | – | 200 Overview | Staff |
 | GET | `/api/v1/organizations/{org_id}/impact/partner` | – | 200 PartnerImpact | Staff |
+| POST | `/api/v1/admin/impact/drafts` | – | 201 Draft | Staff |
+| POST | `/api/v1/admin/impact/drafts/{draft_id}/publish` | – | 200 OK | Staff |
 | GET | `/api/v1/admin/audit` | limit, before | 200 Event[] | Staff |
 | PUT | `/api/v1/admin/staff/{staff_id}/active` | active | 200 OK | Staff |
+| POST | `/api/v1/messaging/contacts` | Consent | 201 Enrolled | Staff |
+| GET | `/api/v1/messaging/contacts` | limit, offset | 200 Contact[] | Staff |
+| POST | `/api/v1/messaging/join-invitations` | – | 201 JoinInvitation | Staff |
+| POST | `/api/v1/messaging/join` | GuardianJoin | 201 Enrolled | Public |
+| DELETE | `/api/v1/messaging/join-invitations/{invite_id}` | – | 200 OK | Staff |
+| PUT | `/api/v1/messaging/contacts/{contact_id}/renew` | Consent | 200 Enrolled | Staff |
+| POST | `/api/v1/messaging/contacts/{contact_id}/review` | Decision | 200 Contact | Staff |
+| POST | `/api/v1/messaging/contacts/{contact_id}/pause` | – | 200 OK | Staff |
+| POST | `/api/v1/messaging/opt-out` | Stop | 200 OK | Staff |
+| POST | `/api/v1/messaging/withdraw` | Withdraw | 200 OK | Public |
+| POST | `/api/v1/messaging/inbound/opt-out` | Stop, X-Gateway-Token | 200 OK | Public |
+| POST | `/api/v1/messaging/templates` | Template | 201 ID | Staff |
+| GET | `/api/v1/messaging/templates` | limit, offset | 200 TemplateInfo[] | Staff |
+| PUT | `/api/v1/messaging/templates/{template_id}` | approved | 200 OK | Staff |
+| GET | `/api/v1/messaging/deliveries` | limit, offset | 200 Delivery-Output[] | Staff |
+| POST | `/api/v1/messaging/nextsms/callback` | Callback | 200 OK | Public |
+| POST | `/api/v1/admin/staff/invitations` | Invitation | 201 InviteInfo | Staff |
+| POST | `/api/v1/admin/staff/{staff_id}/recovery` | – | 201 InviteInfo | Staff |
+| DELETE | `/api/v1/admin/staff/invitations/{invite_id}` | – | 200 OK | Staff |
+| POST | `/api/v1/auth/invitations/setup` | Claim | 200 Setup | Public |
+| POST | `/api/v1/auth/invitations/confirm` | Confirm | 200 OK | Public |

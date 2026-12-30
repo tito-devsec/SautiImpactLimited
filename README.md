@@ -2,7 +2,7 @@
 
 # Sauti Impact
 
-Sauti helps schools in Tanzania plan menstrual supplies, hear students' suggestions and coordinate accessible educational visits. This repository contains a backend for development with synthetic data. Real school participation, live SMS and public outcome reporting require separate approval.
+Sauti helps schools in Tanzania plan menstrual supplies, hear students' suggestions and coordinate accessible educational visits. This repository contains a backend for development with synthetic data. Real school participation, live SMS and public outcome reporting require separate approval. See [NEXT-SMS operations](document/messaging.md) for the consent workflow and delivery worker.
 
 | Start here | Contents |
 |---|---|
