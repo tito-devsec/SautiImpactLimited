@@ -24,6 +24,7 @@ from .modules import (
     inventory,
     lessons,
     media,
+    menstrual,
     messaging,
     notifications,
     onboarding,
@@ -185,6 +186,7 @@ app.include_router(notifications.router)
 app.include_router(media.router)
 app.include_router(school_access.router)
 app.include_router(events.router)
+app.include_router(menstrual.router)
 
 
 class BodyLimit:

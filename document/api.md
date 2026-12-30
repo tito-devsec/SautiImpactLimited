@@ -104,3 +104,7 @@ GET /api/v1/public/impact exposes a live approved card count and, after independ
 ## Accessible Events and school-issued access
 
 See [accessible-events.md](accessible-events.md) for the verified focal teacher and NGO-school authorization, consented student/guardian accounts, event approval, private RSVP and attendance workflow. The generated OpenAPI remains the source of truth. The new portal token is intentionally rejected by staff APIs.
+
+## Private menstrual support
+
+See [menstrual-support.md](menstrual-support.md) for age-scoped pad requests and atomic fulfillment against the existing school ledger.

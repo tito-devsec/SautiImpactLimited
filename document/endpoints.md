@@ -124,3 +124,11 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | GET | `/api/v1/events/{event_id}/roster` | – | 200 RosterRow[] | Staff |
 | GET | `/api/v1/events/{event_id}/attendance.csv` | – | 200 – | Staff |
 | PUT | `/api/v1/events/{event_id}/roster/{rsvp_id}/attendance` | AttendanceInput | 200 OK | Staff |
+| GET | `/api/v1/menstrual/my` | – | 200 PadRequestView[] | Staff |
+| POST | `/api/v1/menstrual/my` | PadRequestInput | 201 PadRequestView | Staff |
+| POST | `/api/v1/menstrual/my/{request_id}/cancel` | – | 200 PadRequestView | Staff |
+| POST | `/api/v1/schools/{school_id}/menstrual/requests` | TeacherPadRequest | 201 PadRequestView | Staff |
+| GET | `/api/v1/schools/{school_id}/menstrual/requests` | limit, offset | 200 TeacherPadRequestView[] | Staff |
+| GET | `/api/v1/schools/{school_id}/menstrual/stock` | – | 200 Balance | Staff |
+| PUT | `/api/v1/schools/{school_id}/menstrual/requests/{request_id}` | PadDecision | 200 PadRequestView | Staff |
+| GET | `/api/v1/schools/{school_id}/menstrual/monthly` | month | 200 MonthlyPadReport | Staff |
