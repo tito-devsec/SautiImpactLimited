@@ -141,3 +141,21 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | GET | `/api/v1/schools/{school_id}/safety/cases/{case_id}` | – | 200 CaseDetail | Staff |
 | GET | `/api/v1/schools/{school_id}/safety/cases/{case_id}/audit` | – | 200 CaseLog[] | Staff |
 | PUT | `/api/v1/schools/{school_id}/safety/cases/{case_id}/status` | CaseDecision | 200 CaseStatus | Staff |
+| GET | `/api/v1/schools/{school_id}/early-years/{learner_id}/needs` | – | 200 EarlyNeeds | Staff |
+| PUT | `/api/v1/schools/{school_id}/early-years/{learner_id}/needs` | EarlyNeeds | 200 OK | Staff |
+| PUT | `/api/v1/schools/{school_id}/early-years/{learner_id}/attendance` | EarlyAttendance | 200 OK | Staff |
+| GET | `/api/v1/schools/{school_id}/early-years/{learner_id}/attendance` | – | 200 EarlyAttendance[] | Staff |
+| GET | `/api/v1/early-years/guardian/alerts` | – | 200 GuardianAlert[] | Staff |
+| POST | `/api/v1/schools/{school_id}/early-years/{learner_id}/devices` | DeviceIssueInput | 201 ID | Staff |
+| GET | `/api/v1/schools/{school_id}/early-years/{learner_id}/devices` | – | 200 DeviceIssue[] | Staff |
+| PUT | `/api/v1/schools/{school_id}/early-years/{learner_id}/devices/{issue_id}/resolve` | – | 200 OK | Staff |
+| GET | `/api/v1/early-years/guardian/voice` | – | 200 VoiceMessage[] | Staff |
+| POST | `/api/v1/early-years/guardian/voice` | GuardianAudio | 201 ID | Staff |
+| GET | `/api/v1/schools/{school_id}/early-years/voice` | – | 200 VoiceMessage[] | Staff |
+| GET | `/api/v1/schools/{school_id}/early-years/voice/{message_id}/audio` | – | 200 – | Staff |
+| GET | `/api/v1/admin/learning` | – | 200 AgeContent[] | Staff |
+| POST | `/api/v1/admin/learning` | AgeContentInput | 201 ID | Staff |
+| PUT | `/api/v1/admin/learning/{content_id}/approval` | approved | 200 OK | Staff |
+| GET | `/api/v1/learning` | category | 200 AgeContent[] | Staff |
+| GET | `/api/v1/schools/{school_id}/learning` | age_band, category | 200 AgeContent[] | Staff |
+| GET | `/api/v1/learning/{content_id}/media/{asset_id}` | school_id | 200 – | Staff |

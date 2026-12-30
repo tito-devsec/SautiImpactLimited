@@ -2,3 +2,4 @@
 /* Long school names, learner codes and large-text mode must not force horizontal scrolling. */
 .app{overflow-wrap:anywhere}
 .event-card>*{max-width:100%;min-width:0}
+audio,video{max-width:100%;display:block}video{width:min(100%,36rem)}.stock-number{font-size:2rem;font-weight:750}

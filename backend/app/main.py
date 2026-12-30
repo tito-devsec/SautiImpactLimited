@@ -18,10 +18,12 @@ from .modules import (
     administration,
     analytics,
     auth,
+    early_years,
     education,
     events,
     forecast,
     inventory,
+    learning,
     lessons,
     media,
     menstrual,
@@ -189,6 +191,8 @@ app.include_router(school_access.router)
 app.include_router(events.router)
 app.include_router(menstrual.router)
 app.include_router(safety.router)
+app.include_router(early_years.router)
+app.include_router(learning.router)
 
 
 class BodyLimit:
@@ -203,6 +207,8 @@ class BodyLimit:
         limit = (
             7_000_000
             if scope["path"] == "/api/v1/admin/media" and scope["method"] == "POST"
+            else 800_000
+            if scope["path"] == "/api/v1/early-years/guardian/voice" and scope["method"] == "POST"
             else self.limit
         )
         body = bytearray()
