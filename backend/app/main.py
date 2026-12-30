@@ -13,6 +13,7 @@ from starlette.exceptions import HTTPException as HTTPError
 
 from .db import engine, text
 from .modules import (
+    analytics,
     auth,
     education,
     forecast,
@@ -145,3 +146,4 @@ app.include_router(lessons.router)
 app.include_router(education.router)
 app.include_router(sms.router)
 app.include_router(sync.router)
+app.include_router(analytics.router)
