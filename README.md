@@ -1,9 +1,26 @@
+![Sauti Impact Limited](frontend/public/brand/company.svg)
+
 # Sauti Impact
 
-School supply planning, accessible learning and partner coordination for Tanzania.
+Sauti helps schools in Tanzania plan menstrual supplies, hear students' suggestions and coordinate accessible educational visits. This repository contains a backend for development with synthetic data. Real school participation, live SMS and public outcome reporting require separate approval.
 
-- [Backend](backend/) contains the FastAPI service, migrations and tests.
-- [Frontend](frontend/) reserves the browser client and integration instructions.
-- [Documentation](document/) contains the API contract, workflows and release checklist.
+| Start here | Contents |
+|---|---|
+| [Backend](backend/README.md) | Python 3.12, FastAPI, PostgreSQL, local setup and tests |
+| [Frontend](frontend/README.md) | TypeScript declarations and reusable SVGs for the future web client |
+| [API contract](document/openapi.json) | OpenAPI 3.1 schema for every implemented operation |
+| [API guide](document/api.md) · [Endpoint index](document/endpoints.md) | Permissions, examples, retries and frontend flows |
+| [Implementation notes](document/implementation.md) | Fourteen phases, design choices, outstanding work and references |
+| [Release checks](document/release.md) | Operational and child protection prerequisites |
 
-Use synthetic data during development. Keep personal information, production exports, tokens and local configuration outside version control.
+## Run locally
+
+Follow [the setup instructions](backend/README.md) to generate local configuration, start the database and run migrations. Open [Swagger UI](http://127.0.0.1:8000/docs) after starting the service. Use synthetic counts only.
+
+## Development
+
+Use feature branches and pull requests against develop. Release changes to main separately. Review [contributing](CONTRIBUTING.md), [repository controls](document/repository-security.md) and [security reporting](SECURITY.md). Keep personal information, production exports, tokens and environment files outside version control.
+
+## License
+
+Source code is offered under the [Apache License 2.0](LICENSE). The license does not grant rights to the Sauti name or marks. External content and models have their own terms.

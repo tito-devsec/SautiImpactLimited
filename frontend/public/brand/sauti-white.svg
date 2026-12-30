@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1824 425" role="img" aria-labelledby="title">
+  <title id="title">Sauti</title>
+  <g fill="#ffffff">
+    <path d="M403 26H127a122 122 0 0 0 0 244h10l130-100H151a19.5 19.5 0 0 1 0-39h188Z M5 411h277a120.5 120.5 0 0 0 0-241h-1L151 270h111a19 19 0 0 1 0 38H67Z"/>
+    <path d="M390 411 623 5l227 406H733L621 219 509 411Z"/>
+    <path d="M832 26h106v216a79 79 0 0 0 158 0V26h108v216c0 99-83 177-186 177S832 341 832 242Z"/>
+    <path d="M1236 26h427l-63 105h-108v280h-110V131h-146Z"/>
+    <path d="M1696 27h118l-118 109Zm5 135 117-108v357h-117Z"/>
+  </g>
+</svg>
