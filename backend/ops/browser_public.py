@@ -32,6 +32,10 @@ with sync_playwright() as pw:
     desktop = browser.new_page(viewport={"width": 1440, "height": 900})
     desktop.goto(base)
     expect(desktop.locator(".hero button")).to_have_count(0)
+    assert (
+        desktop.locator(".hero").evaluate("(el) => getComputedStyle(el, '::before').content")
+        == "none"
+    )
     expect(desktop.locator(".hero .second")).to_be_attached()
     desktop.get_by_role("button", name="Accessibility").click()
     pause = desktop.get_by_role("button", name="Pause hero photos")
@@ -56,6 +60,10 @@ with sync_playwright() as pw:
     assert desktop.locator("#menu-about").bounding_box()["width"] > 1440 * 0.95
     desktop.locator("#menu-about").get_by_text("Our values").click()
     expect(desktop.locator("#values")).to_be_in_viewport()
+    desktop.get_by_role("button", name="About", exact=True).hover()
+    desktop.get_by_role("link", name="About the founder").click()
+    expect(desktop.locator("#founder")).to_be_in_viewport()
+    expect(desktop.locator("#founder")).to_contain_text("Tito Oscar Mwaisengela")
     form = desktop.locator("footer form")
     form.locator("[name=contact]").fill("Test adult")
     form.locator("[name=email]").fill("adult@example.org")
@@ -66,7 +74,7 @@ with sync_playwright() as pw:
         form.locator("[type=submit]").click()
     assert result.value.status == 201
     expect(desktop.locator("footer .notice code")).to_have_text(result.value.json()["id"])
-    for width in [320, 390, 768]:
+    for width in [320, 390, 600, 768, 1080]:
         page = browser.new_page(
             viewport={"width": width, "height": 844},
             is_mobile=True,
@@ -78,7 +86,21 @@ with sync_playwright() as pw:
         expect(page.locator(".hero button")).to_have_count(0)
         expect(page.locator(".hero .second")).to_have_count(0)
         page.locator("button.hamb").tap()
-        page.locator("header nav").get_by_text("Programs", exact=True).tap()
+        nav = page.locator("header nav")
+        expect(nav).to_be_visible()
+        expect(nav).to_contain_text("Programs")
+        box = nav.bounding_box()
+        assert abs(box["x"]) <= 1 and abs(box["width"] - width) <= 1, (width, box)
+        for item in nav.locator(":scope > a, :scope > .menu > button").all():
+            if item.is_visible():
+                bounds = item.bounding_box()
+                assert bounds["x"] >= 0 and bounds["x"] + bounds["width"] <= width, (
+                    width,
+                    item.inner_text(),
+                    bounds,
+                )
+                assert bounds["height"] >= 44
+        nav.get_by_text("Programs", exact=True).tap()
         page.locator("#menu-programs").get_by_text("Menstrual support").tap()
         expect(page.locator("main h1")).to_have_text("Menstrual support")
         expect(page.locator("header nav")).to_be_hidden()
@@ -87,6 +109,12 @@ with sync_playwright() as pw:
         for btn in page.locator(".access button").all():
             btn.tap()
         page.keyboard.press("Escape")
+        page.locator("button.hamb").tap()
+        nav.get_by_role("button", name="Kuhusu", exact=True).tap()
+        nav.get_by_role("link", name="Kuhusu mwanzilishi").tap()
+        expect(page.locator("#founder")).to_be_in_viewport()
+        expect(page.locator("#founder")).to_contain_text("Tito Oscar Mwaisengela")
+        expect(nav).to_be_hidden()
         for route in [
             "",
             "about",
