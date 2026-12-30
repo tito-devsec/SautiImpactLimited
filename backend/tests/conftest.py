@@ -50,3 +50,44 @@ def staff():
         )
 
     return make
+
+
+@pytest.fixture
+def org(c, staff):
+    a = staff(True)["headers"]
+
+    def create(*roles):
+        url = "/api/v1/organizations"
+        ngo = roles == ("coordinator",)
+        obj = c.post(
+            url,
+            json={
+                "name": uuid4().hex,
+                "kind": "ngo" if ngo else "school",
+                "district": "Ilala",
+                "mode": None if ngo else "mixed",
+            },
+            headers=a,
+        )
+        assert obj.status_code == 201, obj.text
+        i = obj.json()["id"]
+        path = url + "/" + i
+        assert c.put(path + "/verification?verified=true", headers=a).status_code == 200
+        info = {"id": i, "url": path, "admin": a}
+        for role in roles:
+            user = staff()
+            assert (
+                c.put(
+                    path + "/members", headers=a, json={"staff_id": user["id"], "role": role}
+                ).status_code
+                == 200
+            )
+            info[role] = user["headers"]
+        return info
+
+    return create
+
+
+@pytest.fixture
+def school(org):
+    return org("head", "matron")
