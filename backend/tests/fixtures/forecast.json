@@ -1,0 +1,202 @@
+{
+  "stock": 240,
+  "scheduled": 120,
+  "days": [
+    {
+      "day": "2026-11-01",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-02",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-03",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-04",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-05",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-06",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-07",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-08",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-09",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-10",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-11",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-12",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-13",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-14",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-15",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-16",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-17",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-18",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-19",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-20",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-21",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-22",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-23",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-24",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-25",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-26",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-27",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    },
+    {
+      "day": "2026-11-28",
+      "issued": 35,
+      "unmet": 5,
+      "open": true,
+      "complete": true
+    }
+  ]
+}
