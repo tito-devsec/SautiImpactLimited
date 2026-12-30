@@ -74,6 +74,19 @@ with sync_playwright() as pw:
         form.locator("[type=submit]").click()
     assert result.value.status == 201
     expect(desktop.locator("footer .notice code")).to_have_text(result.value.json()["id"])
+    desktop.locator("footer").get_by_role("link", name="Privacy Policy", exact=True).last.click()
+    expect(desktop.locator("main h1")).to_have_text("Privacy Policy")
+    desktop.locator(".policyNav").get_by_role(
+        "link", name="Photography, permission and generated illustrations"
+    ).click()
+    expect(desktop.locator("#images")).to_be_in_viewport()
+    expect(desktop.locator("#images")).to_contain_text("AI-generated illustrations")
+    desktop.locator("footer").get_by_role("link", name="Terms of Use", exact=True).click()
+    expect(desktop.locator("main h1")).to_have_text("Terms of Use")
+    expect(desktop.locator("#media")).to_contain_text("Apache License 2.0")
+    desktop.goto(base + "register")
+    expect(desktop.locator("main form").get_by_role("link", name="Privacy Policy")).to_be_visible()
+    expect(desktop.locator("main form").get_by_role("link", name="Terms of Use")).to_be_visible()
     for width in [320, 390, 600, 768, 1080]:
         page = browser.new_page(
             viewport={"width": width, "height": 844},
@@ -121,6 +134,8 @@ with sync_playwright() as pw:
             "schools",
             "partners",
             "privacy",
+            "privacy-policy",
+            "terms-of-use",
             "events",
             "stories",
             "programs",
