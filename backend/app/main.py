@@ -18,16 +18,23 @@ from .modules import (
     administration,
     analytics,
     auth,
+    early_years,
     education,
+    events,
     forecast,
     inventory,
+    learning,
     lessons,
     media,
+    menstrual,
     messaging,
     notifications,
     onboarding,
     organizations,
+    outreach,
     partners,
+    safety,
+    school_access,
     sms,
     sync,
     voice,
@@ -170,6 +177,7 @@ app.include_router(organizations.router)
 app.include_router(inventory.router)
 app.include_router(forecast.router)
 app.include_router(partners.router)
+app.include_router(outreach.router)
 app.include_router(voice.router)
 app.include_router(lessons.router)
 app.include_router(education.router)
@@ -181,6 +189,12 @@ app.include_router(messaging.router)
 app.include_router(onboarding.router)
 app.include_router(notifications.router)
 app.include_router(media.router)
+app.include_router(school_access.router)
+app.include_router(events.router)
+app.include_router(menstrual.router)
+app.include_router(safety.router)
+app.include_router(early_years.router)
+app.include_router(learning.router)
 
 
 class BodyLimit:
@@ -195,6 +209,8 @@ class BodyLimit:
         limit = (
             7_000_000
             if scope["path"] == "/api/v1/admin/media" and scope["method"] == "POST"
+            else 800_000
+            if scope["path"] == "/api/v1/early-years/guardian/voice" and scope["method"] == "POST"
             else self.limit
         )
         body = bytearray()
@@ -238,6 +254,11 @@ class PublicThrottle:
 
     paths = {
         "/api/v1/auth/login",
+        "/api/v1/public/contact",
+        "/api/v1/public/pilot-applications",
+        "/api/v1/public/partnership-inquiries",
+        "/api/v1/public/partner-applications",
+        "/api/v1/public/event-requests",
         "/api/v1/auth/invitations/setup",
         "/api/v1/auth/invitations/confirm",
         "/api/v1/messaging/join",

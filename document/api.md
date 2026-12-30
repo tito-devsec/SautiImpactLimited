@@ -100,3 +100,19 @@ GET /api/v1/public/impact exposes a live approved card count and, after independ
 - Inbound messaging: POST /messaging/inbound/reply with separate X-Gateway-Token and exact keyword ACHA, STOP, PAUSE, SITISHA, HELP or MSAADA. Returns generic action, never subscription state. The gateway must not advertise replies until the actual provider contract is confirmed.
 - Administrator GET /admin/operations returns last successful worker timestamps and unknown delivery counts. Provider secrets and raw phone/email addresses are never exposed.
 - Frontend offline code: verify the pinned Ed25519 key, digest, audience, locale and expiry. The service worker wakes an active client; it never saves session credentials or auto-uploads when signed out. Only non-sensitive aggregate assessments go into the queue.
+
+## Accessible Events and school-issued access
+
+See [accessible-events.md](accessible-events.md) for the verified focal teacher and NGO-school authorization, consented student/guardian accounts, event approval, private RSVP and attendance workflow. The generated OpenAPI remains the source of truth. The new portal token is intentionally rejected by staff APIs.
+
+## Private menstrual support
+
+See [menstrual-support.md](menstrual-support.md) for age-scoped pad requests and atomic fulfillment against the existing school ledger.
+
+## Confidential safeguarding cases
+
+See [safeguarding-cases.md](safeguarding-cases.md) for confidential reporting, independent welfare assignment, receipt lookup and school-scoped case history.
+
+## Early Years and reviewed learning
+
+See [early-years-learning.md](early-years-learning.md) for teacher assessment, guardian alerts and voice inbox, and age-filtered bilingual learning.
