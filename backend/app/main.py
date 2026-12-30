@@ -12,7 +12,7 @@ from sqlalchemy.exc import IntegrityError, OperationalError
 from starlette.exceptions import HTTPException as HTTPError
 
 from .db import engine, text
-from .modules import auth, forecast, inventory, organizations, partners
+from .modules import auth, forecast, inventory, organizations, partners, voice
 
 
 class Problem(BaseModel):
@@ -129,3 +129,4 @@ app.include_router(organizations.router)
 app.include_router(inventory.router)
 app.include_router(forecast.router)
 app.include_router(partners.router)
+app.include_router(voice.router)
