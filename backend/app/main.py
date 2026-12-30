@@ -12,6 +12,7 @@ from sqlalchemy.exc import IntegrityError, OperationalError
 from starlette.exceptions import HTTPException as HTTPError
 
 from .db import engine, text
+from .modules import auth
 
 
 class Problem(BaseModel):
@@ -121,3 +122,6 @@ def readiness() -> Health:
     with engine().connect() as c:
         c.execute(text("select 1"))
     return Health(status="ok")
+
+
+app.include_router(auth.router)
