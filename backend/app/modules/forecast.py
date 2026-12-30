@@ -57,7 +57,16 @@ def forecast(
             if day in dates
             else Day(day=day, issued=0, unmet=0, open=True, complete=False)
         )
-    scheduled = 0
+    scheduled = sum(
+        r["pending"]
+        for r in rows(
+            s,
+            """SELECT p.units-p.received pending FROM pledge p JOIN need n ON n.id=p.need_id WHERE n.school=:o AND n.kind='pads' AND p.eta BETWEEN :now AND :end""",
+            o=staff.org,
+            now=today(),
+            end=today() + timedelta(days=horizon - 1),
+        )
+    )
     return plan(
         Plan(
             stock=current.stock,
