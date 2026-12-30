@@ -723,15 +723,6 @@ header.stuck .bar {
   animation: scenes 18s ease-in-out infinite;
   opacity: 0;
 }
-.motion {
-  position: absolute;
-  right: 2%;
-  bottom: 5%;
-  width: 46px;
-  border: 1px solid #ffffff9c;
-  border-radius: 50%;
-  background: #0c243088;
-}
 .ages {
   margin-top: clamp(-86px, -4.3vw, -51px);
   background: #1b7aab;
@@ -1502,7 +1493,6 @@ footer > small a {
     );
   }
   .hero:before,
-  .motion,
   .second {
     display: none;
   }
@@ -1765,7 +1755,6 @@ footer > small a {
     transition: none !important;
     scroll-behavior: auto !important;
   }
-  .motion,
   .second {
     display: none;
   }

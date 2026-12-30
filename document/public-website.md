@@ -14,7 +14,7 @@ The existing events client uses school permissions. Keep it separate from the pu
 | Partner portal | No | No | None | Profile, request history, events, resources and impact |
 | Privacy, impact and contact | Aggregate API only | No | None | Consent information, reviewed stories, update feed and contact form |
 
-Follow the [reference](https://hopecancerresources.org/) for the transparent hero navigation, compact sticky header, disclosure menus, blue pill actions, overlapping band, editorial sections, image cards and footer. Sauti uses its own brand, illustrative imagery, locally bundled Outfit and DM Sans, a pausable desktop photo transition and a still hero for small screens, data saving and reduced motion. No photograph documents participation. Jangwani is a possible pilot school. Publication requires agreement. No student registration or school dashboard is exposed here.
+Follow the [reference](https://hopecancerresources.org/) for the transparent hero navigation, compact sticky header, disclosure menus, blue pill actions, overlapping band, editorial sections, image cards and footer. Sauti uses its own brand, illustrative imagery, locally bundled Outfit and DM Sans, a desktop photo transition with a persistent pause setting in the accessibility menu and a still hero for small screens, data saving and reduced motion. No photograph documents participation. Jangwani is a possible pilot school. Publication requires agreement. No student registration or school dashboard is exposed here.
 
 ## Run and verify
 
