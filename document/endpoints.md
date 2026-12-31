@@ -35,6 +35,7 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | GET | `/api/v1/organizations/{org_id}/pledges` | – | 200 Pledge[] | Staff |
 | GET | `/api/v1/organizations/{org_id}/commitments` | – | 200 Pledge[] | Staff |
 | POST | `/api/v1/organizations/{org_id}/pledges/{pledge_id}/receipts` | Delivery-Input, Idempotency-Key | 201 ID | Staff |
+| POST | `/api/v1/organizations/{org_id}/pledges/{pledge_id}/resource-receipts` | Delivery-Input, Idempotency-Key | 201 ID | Staff |
 | POST | `/api/v1/organizations/{org_id}/visits/{pledge_id}/complete` | – | 200 OK | Staff |
 | GET | `/api/v1/organizations/{org_id}/opportunities/{need_id}/school` | – | 200 PartnerSummary | Staff |
 | POST | `/api/v1/organizations/{org_id}/needs/{need_id}/cancel` | – | 200 OK | Staff |
@@ -70,6 +71,15 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | POST | `/api/v1/voice/status` | Ticket | 200 Status | Public |
 | GET | `/api/v1/organizations/{org_id}/voice` | – | 200 Item[] | Staff |
 | PUT | `/api/v1/organizations/{org_id}/voice/{item_id}` | Status | 200 Status | Staff |
+| GET | `/api/v1/organizations/{org_id}/voice/trends` | – | 200 TrendAnalysis | Staff |
+| POST | `/api/v1/organizations/{org_id}/polls` | PollInput | 201 ID | Staff |
+| GET | `/api/v1/organizations/{org_id}/polls` | – | 200 Poll[] | Staff |
+| POST | `/api/v1/organizations/{org_id}/polls/{poll_id}/approve` | – | 200 OK | Staff |
+| POST | `/api/v1/organizations/{org_id}/polls/{poll_id}/close` | – | 200 OK | Staff |
+| GET | `/api/v1/voice/polls` | – | 200 ActivePoll[] | Staff |
+| POST | `/api/v1/voice/polls/{poll_id}/ticket` | – | 201 AccessCode | Staff |
+| POST | `/api/v1/voice/ballot` | Ballot | 200 OK | Public |
+| GET | `/api/v1/organizations/{org_id}/polls/{poll_id}/results` | – | 200 PollResult[] | Staff |
 | POST | `/api/v1/lessons` | Lesson | 201 ID | Staff |
 | GET | `/api/v1/lessons/pending` | – | 200 Card[] | Staff |
 | PUT | `/api/v1/lessons/{lesson_id}/approval` | approved | 200 OK | Staff |
@@ -87,6 +97,22 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | GET | `/api/v1/organizations/{org_id}/impact/partner` | – | 200 PartnerImpact | Staff |
 | POST | `/api/v1/admin/impact/drafts` | – | 201 Draft | Staff |
 | POST | `/api/v1/admin/impact/drafts/{draft_id}/publish` | – | 200 OK | Staff |
+| POST | `/api/v1/admin/communities` | Community | 201 ID | Staff |
+| PUT | `/api/v1/admin/schools/{school_id}/community` | CommunityLink | 200 OK | Staff |
+| GET | `/api/v1/organizations/{org_id}/community` | – | 200 CommunityInfo or null | Staff |
+| PUT | `/api/v1/admin/stakeholders/{partner_id}/organization` | StakeholderLink | 200 OK | Staff |
+| DELETE | `/api/v1/admin/stakeholders/{partner_id}/organization` | – | 200 OK | Staff |
+| GET | `/api/v1/partner/opportunities` | offset | 200 Opportunity[] | Staff |
+| POST | `/api/v1/partner/opportunities/{need_id}/pledges` | Offer, Idempotency-Key | 201 ID | Staff |
+| GET | `/api/v1/partner/commitments` | – | 200 Pledge[] | Staff |
+| PUT | `/api/v1/schools/{school_id}/learners/{learner_id}/reach` | Evidence | 200 OK | Staff |
+| DELETE | `/api/v1/schools/{school_id}/learners/{learner_id}/reach/{program}` | – | 200 OK | Staff |
+| GET | `/api/v1/public/reach` | – | 200 ReachSnapshot | Public |
+| POST | `/api/v1/admin/reach/drafts` | – | 201 ID | Staff |
+| POST | `/api/v1/admin/reach/drafts/{draft_id}/publish` | – | 200 OK | Staff |
+| DELETE | `/api/v1/admin/reach/drafts/{draft_id}` | – | 200 OK | Staff |
+| PUT | `/api/v1/organizations/{org_id}/resource-demand/{kind}` | Demand | 200 OK | Staff |
+| GET | `/api/v1/organizations/{org_id}/resource-demand/{kind}/evaluation` | horizon | 200 Experiment or Review | Staff |
 | GET | `/api/v1/admin/audit` | limit, before | 200 Event[] | Staff |
 | PUT | `/api/v1/admin/staff/{staff_id}/active` | active | 200 OK | Staff |
 | GET | `/api/v1/admin/operations` | – | 200 Operations | Staff |
@@ -181,5 +207,7 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | POST | `/api/v1/admin/learning` | AgeContentInput | 201 ID | Staff |
 | PUT | `/api/v1/admin/learning/{content_id}/approval` | approved | 200 OK | Staff |
 | GET | `/api/v1/learning` | category | 200 AgeContent[] | Staff |
+| POST | `/api/v1/learning/rights/search` | AgeSearch | 200 AgeContent[] | Staff |
+| POST | `/api/v1/schools/{school_id}/learning/rights/search` | AgeSearch, age_band | 200 AgeContent[] | Staff |
 | GET | `/api/v1/schools/{school_id}/learning` | age_band, category | 200 AgeContent[] | Staff |
 | GET | `/api/v1/learning/{content_id}/media/{asset_id}` | school_id | 200 – | Staff |

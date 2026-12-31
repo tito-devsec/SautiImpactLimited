@@ -20,6 +20,7 @@ export async function api<T>(
   token = "",
   body?: unknown,
   method = body ? "POST" : "GET",
+  idempotencyKey?: string,
 ): Promise<T> {
   if (preview) throw new Failure("preview");
   const ctrl = new AbortController(),
@@ -32,6 +33,7 @@ export async function api<T>(
       headers: {
         ...(token ? { Authorization: "Bearer " + token } : {}),
         ...(body ? { "Content-Type": "application/json" } : {}),
+        ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
     });
@@ -76,6 +78,8 @@ export function errorText(e: unknown, t: T) {
       "This invitation is unavailable. Contact Sauti for a new invitation.",
       "Mwaliko hautumiki. Wasiliana na Sauti upate mwingine.",
     );
+  if (code === "overallocated" || code === "invalid_eta") return t("The amount or date is no longer available. Refresh the page and check the current need.", "Kiasi au tarehe haipatikani. Sasisha ukurasa na kagua hitaji la sasa.");
+  if (code === "partner_organization_required") return t("Sauti must verify your institutional access before you can pledge.", "Sauti lazima ithibitishe ufikiaji wa taasisi kabla ya kuahidi msaada.");
   if (code === "visit_unavailable")
     return t(
       "This event is no longer available.",

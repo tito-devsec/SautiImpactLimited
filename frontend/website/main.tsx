@@ -218,7 +218,7 @@ type Controls = {
 type Item = [string, string];
 type Group = { key: string; label: string; columns: Item[][] };
 function navigation(t: T): Group[] {
-  const [kits, voice, visits, early] = programs(t).map(
+  const [rights, voice, access] = programs(t).map(
     (p) => ["/programs/" + p.slug, p.title] as Item,
   );
   return [
@@ -226,14 +226,14 @@ function navigation(t: T): Group[] {
       key: "programs",
       label: t("Programs", "Programu"),
       columns: [
-        [["/programs", t("All programs", "Programu zote")], kits, voice],
+        [["/programs", t("All programs", "Programu zote")], rights, voice],
         [
-          visits,
+          access,
           ["/events", t("Upcoming visits", "Ziara zijazo")],
           ["/events#host", t("Host a visit", "Andaa ziara")],
         ],
         [
-          early,
+          ["/schools", t("Early years support", "Msaada wa miaka ya awali")],
           ["/programs#ages", t("Support by age", "Msaada kwa umri")],
           ["/privacy", t("Consent and privacy", "Ridhaa na faragha")],
         ],
@@ -560,8 +560,8 @@ function Footer() {
               <h2>{t("Our story", "Historia yetu")}</h2>
               <p>
                 {t(
-                  "Sauti means voice in Kiswahili. Our work began with a question about school life in Tanzania. How can a girl ask for help in private when she cannot bring a phone to school?",
-                  "Sauti ilianza na swali kuhusu maisha ya shule nchini Tanzania. Msichana anawezaje kuomba msaada kwa faragha ikiwa haruhusiwi kuwa na simu shuleni?",
+                  "Sauti means voice in Kiswahili. Our work began with a question about school life in Tanzania. How can a child ask for help in private when she cannot bring a phone to school?",
+                  "Sauti ilianza na swali kuhusu maisha ya shule nchini Tanzania. Mtoto anawezaje kuomba msaada kwa faragha ikiwa haruhusiwi kuwa na simu shuleni?",
                 )}
               </p>
               <CTA to="/about#beginnings" icon={HandHeart}>
@@ -613,8 +613,8 @@ function Footer() {
           <div className="pledge">
             <Shield />
             {t(
-              "Girls’ rights in Tanzanian schools",
-              "Haki za wasichana shuleni Tanzania",
+              "Children’s rights in Tanzanian schools",
+              "Haki za watoto shuleni Tanzania",
             )}
           </div>
           <div>

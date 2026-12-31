@@ -20,22 +20,38 @@ class PartnerSummary(ID):
     district: str
 
 
+ResourceKind = Literal[
+    "pads",
+    "workshop",
+    "interpreters",
+    "wheelchair_repair",
+    "accessible_toilet",
+    "transport",
+    "braille_materials",
+    "learning_kits",
+    "hygiene_kits",
+    "retention_support",
+]
+
+
 class Request(Input):
-    kind: Literal["pads", "workshop"]
+    kind: ResourceKind
     topic: Literal["supplies", "rights", "hygiene", "access"]
     units: Units
     due: date
     partners: list[UUID] = Field(min_length=1, max_length=10)
+    community_id: UUID | None = None
 
 
 class Need(ID):
-    kind: Literal["pads", "workshop"]
+    kind: ResourceKind
     topic: str
     units: int
     due: date
     approved: bool
     remaining: int
     cancelled: bool
+    community_id: UUID | None = None
 
 
 class Offer(Input):
@@ -56,7 +72,7 @@ class Delivery(Input):
     reference: UUID
 
 
-SUMMARY = """SELECT n.id,n.kind,n.units,n.topic,n.due,n.approved,n.cancelled,
+SUMMARY = """SELECT n.id,n.kind,n.units,n.topic,n.due,n.approved,n.cancelled,n.community_id,
  n.units-coalesce((SELECT sum(CASE WHEN eta>=:now AND NOT p.cancelled THEN p.units ELSE received END)
  FROM pledge p WHERE p.need_id=n.id),0) remaining FROM need n"""
 
@@ -65,13 +81,28 @@ SUMMARY = """SELECT n.id,n.kind,n.units,n.topic,n.due,n.approved,n.cancelled,
 def create_need(s: DB, staff: Matron, body: Request, key: Key) -> ID:
     def apply():
         require(body.due >= today(), 422, "past_due")
-        require((body.kind == "pads") == (body.topic == "supplies"), 422, "invalid_topic")
+        if body.kind in ("pads", "workshop"):
+            require((body.kind == "pads") == (body.topic == "supplies"), 422, "invalid_topic")
+        else:
+            require(body.topic in ("supplies", "access", "rights"), 422, "invalid_topic")
+        if body.community_id:
+            require(
+                one(
+                    s,
+                    "SELECT 1 FROM school_community WHERE school=:o AND community_id=:i",
+                    o=staff.org,
+                    i=body.community_id,
+                ),
+                422,
+                "community_not_verified",
+            )
         require(body.kind != "workshop" or body.units == 1, 422, "one_visit_per_request")
-        if body.kind == "pads":
+        if body.kind != "workshop":
             existing = rows(
                 s,
-                SUMMARY + " WHERE school=:o AND kind='pads' AND NOT cancelled AND due>=:now",
+                SUMMARY + " WHERE school=:o AND kind=:kind AND NOT cancelled AND due>=:now",
                 o=staff.org,
+                kind=body.kind,
                 now=today(),
             )
             require(
@@ -90,7 +121,7 @@ def create_need(s: DB, staff: Matron, body: Request, key: Key) -> ID:
             )
         n = one(
             s,
-            """INSERT INTO need(school,creator,kind,topic,units,due) VALUES(:o,:u,:kind,:topic,:units,:due)
+            """INSERT INTO need(school,creator,kind,topic,units,due,community_id) VALUES(:o,:u,:kind,:topic,:units,:due,:community_id)
             RETURNING id""",
             o=staff.org,
             u=staff.staff_id,
@@ -228,6 +259,41 @@ def receive(s: DB, staff: Matron, pledge_id: UUID, body: Delivery, key: Key) -> 
         return ID(id=movement)
 
     return once(s, staff, key, "receipt:" + str(pledge_id), body, apply)
+
+
+@router.post("/pledges/{pledge_id}/resource-receipts", status_code=201)
+def receive_resource(s: DB, staff: Head, pledge_id: UUID, body: Delivery, key: Key) -> ID:
+    """Confirm institutional delivery, never a child-level record or pad movement."""
+
+    def apply():
+        p = one(
+            s,
+            """SELECT p.* FROM pledge p JOIN need n ON n.id=p.need_id
+          JOIN organization o ON o.id=p.ngo AND o.verified
+          WHERE p.id=:i AND n.school=:o AND n.kind NOT IN ('pads','workshop')
+          AND n.approved AND NOT n.cancelled AND NOT p.cancelled FOR UPDATE OF n,p""",
+            i=pledge_id,
+            o=staff.org,
+        )
+        require(p, 404, "pledge_not_found")
+        require(
+            p["eta"] >= today() and p["received"] + body.units <= p["units"],
+            409,
+            "pledge_exceeded_or_expired",
+        )
+        receipt = one(
+            s,
+            """INSERT INTO resource_receipt(pledge_id,reference,units,confirmed_by)
+          VALUES(:i,:ref,:q,:u) RETURNING id""",
+            i=pledge_id,
+            ref=body.reference,
+            q=body.units,
+            u=staff.staff_id,
+        )
+        execute(s, "UPDATE pledge SET received=received+:q WHERE id=:i", q=body.units, i=pledge_id)
+        return ID(**receipt)
+
+    return once(s, staff, key, "resource_receipt:" + str(pledge_id), body, apply)
 
 
 @router.post("/visits/{pledge_id}/complete")

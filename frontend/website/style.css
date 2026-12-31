@@ -1772,3 +1772,34 @@ footer > small a {
   font-size: 1rem;
   margin-top: 1.3rem;
 }
+
+/* Partner showcase is a quiet strip immediately after the hero age band. */
+.partner-showcase { padding-block: 34px 20px; }
+.partner-showcase .sectionTitle { align-items: start; }
+.partner-showcase .sectionTitle p { margin: 6px 0 16px; font-size: .88rem; }
+.partner-showcase h2, .reach-band h2 { margin: 0; font-size: clamp(1.5rem,3vw,2.2rem); }
+.partner-marquee { overflow: hidden; border-block: 1px solid #d9e3e8; }
+.partner-track { display: flex; width: max-content; animation: partner-scroll 38s linear infinite; }
+.partner-set { display: flex; flex: none; min-width: min(79vw, 1460px); justify-content: space-between; gap: 22px; padding: 12px 11px; }
+.partner-slot { display: flex; align-items: center; gap: 12px; padding: 12px 18px; min-width: 190px; color: inherit; font-weight: 650; }
+.partner-slot svg { width: 30px; height: 30px; flex: none; color: #1976a3; }
+.partner-marquee[data-paused="true"] .partner-track, .partner-marquee:hover .partner-track { animation-play-state: paused; }
+.partner-motion { font-size: .8rem; margin-top: 6px; min-height: 44px; }
+@keyframes partner-scroll { to { transform: translateX(-50%); } }
+.reach-band { padding-block: 36px 22px; }
+.reach-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 18px 0; }
+.reach-grid > div { border: 1px solid #d9e3e8; padding: 24px; border-radius: 8px; }
+.reach-grid strong, .reach-grid span { display: block; }
+.reach-grid strong { font-size: clamp(2rem,4vw,3.4rem); line-height: 1.15; color: #1976a3; }
+.reach-note { font-size: .9rem; margin-block: 8px; }
+.contrast .partner-slot svg,.contrast .reach-grid strong { color: inherit; }
+@media (max-width: 600px) {
+  .reach-grid { grid-template-columns: 1fr; gap: 8px; }
+  .reach-grid > div { display: flex; align-items: center; justify-content: space-between; padding: 16px; }
+  .partner-showcase .sectionTitle { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .partner-track { animation: none; width: 100%; }
+  .partner-set { flex-wrap: wrap; width: 100%; min-width: 0; justify-content: flex-start; }
+  .partner-set[aria-hidden="true"], .partner-motion { display: none; }
+}

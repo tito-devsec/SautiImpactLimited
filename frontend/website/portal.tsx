@@ -1,4 +1,4 @@
-import { useState, type ReactNode, type FormEvent } from "react";
+import { useRef, useState, type ReactNode, type FormEvent } from "react";
 import {
   Link,
   NavLink,
@@ -656,6 +656,53 @@ function Resources({ token }: { token: string }) {
     </Block>
   );
 }
+const resourceLabels = (t: T): Record<S["Opportunity"]["kind"], string> => ({
+  pads: t("Menstrual supplies (pads)", "Vifaa vya hedhi (pedi)"),
+  workshop: t("Education workshop (session)", "Semina ya elimu"),
+  interpreters: t("Sign-language interpretation (sessions)", "Ukalimani wa lugha ya alama (vipindi)"),
+  wheelchair_repair: t("Wheelchair repair (jobs)", "Matengenezo ya viti vya magurudumu"),
+  accessible_toilet: t("Accessible toilet (facilities)", "Vyoo vinavyofikika"),
+  transport: t("Accessible transport (trips)", "Usafiri jumuishi (safari)"),
+  braille_materials: t("Braille materials (items)", "Vifaa vya nukta nundu"),
+  learning_kits: t("Learning kits (kits)", "Vifaa vya kujifunzia"),
+  hygiene_kits: t("Hygiene kits (kits)", "Vifaa vya usafi"),
+  retention_support: t("School retention support (sessions)", "Msaada wa kuendelea na elimu (vipindi)")
+});
+function OfferForm({ token, need, onDone }: {token:string;need:S["Opportunity"];onDone:()=>void}) {
+  const t=useText(), key=useRef<{body:string;id:string} | undefined>(undefined);
+  return <Form label={t("Pledge support","Ahidi msaada")} submit={async f=>{
+    const body={units:Number(f.units),eta:f.eta};
+    if(!Number.isSafeInteger(body.units)||body.units<1||body.units>need.remaining||!body.eta||body.eta>need.due) throw new Failure("invalid_input");
+    const signature=JSON.stringify(body);
+    if(key.current?.body!==signature) key.current={body:signature,id:crypto.randomUUID()};
+    await api<S["ID"]>("/partner/opportunities/"+need.id+"/pledges",token,body,"POST",key.current.id);
+    onDone();
+  }}>
+    <label>{t("Quantity","Kiasi")}<input name="units" type="number" min={1} max={need.remaining} required /></label>
+    <label>{t("Delivery date","Tarehe ya kuwasilisha")}<input name="eta" type="date" max={need.due} required /></label>
+  </Form>
+}
+function Needs({token}:{token:string}) {
+  const t=useText(),[offset,setOffset]=useState(0),[revision,refresh]=useState(0),[submitted,setSubmitted]=useState(false);
+  const labels=resourceLabels(t);
+  return <Block title={t("Verified school & community needs","Mahitaji yaliyothibitishwa ya shule na jamii")}>
+    <p>{t("Only school-approved institutional needs shared with your verified organization appear here. Quantities are current when loaded; a pledge reserves resources against the remaining need. Children’s identities and private requests are never shared.","Mahitaji ya taasisi yaliyoidhinishwa na shule na kushirikishwa na taasisi yako pekee huonekana hapa. Kiasi ni cha wakati data ilipopakiwa. Ahadi hupunguza hitaji lililobaki. Utambulisho na maombi binafsi ya watoto hayashirikishwi.")}</p>
+    <button className="plain" onClick={()=>refresh(x=>x+1)}>{t("Refresh needs","Sasisha mahitaji")}</button>
+    {submitted&&<p className="notice" role="status">{t("Your pledge was recorded. The school will confirm delivery.","Ahadi yako imerekodiwa. Shule itathibitisha upokeaji.")}</p>}
+    <Load<S["Opportunity"][]> key={revision} path={"/partner/opportunities?offset="+offset} token={token}>{items=><>
+      {!items.length&&<p>{t("No assigned needs are currently available. Ask Sauti to verify your organization and coordinate school access.","Hakuna mahitaji yaliyopewa taasisi yako sasa. Omba Sauti ithibitishe taasisi na kuratibu ufikiaji wa shule.")}</p>}
+      {items.map(n=><article key={n.id} className="paper">
+        <h3>{labels[n.kind]}</h3><p><strong>{n.school_name}</strong> · {n.district}{n.community_name?" · "+n.community_name:""}</p>
+        <p>{t("Required","Kinachohitajika")}: {n.units} · {t("Unallocated","Bado hakijaahidiwa")}: {n.remaining} · {t("Delivered","Kilichopokelewa")}: {n.delivered}</p>
+        <p>{t("Needed by","Kinahitajika kufikia")}: {n.due}</p>
+        {n.remaining>0&&<OfferForm token={token} need={n} onDone={()=>{setSubmitted(true);refresh(x=>x+1)}}/>}
+      </article>)}
+      <Pager offset={offset} set={setOffset} count={items.length}/>
+    </>}</Load>
+    <h3>{t("Organization commitments","Ahadi za taasisi")}</h3>
+    <Load<S["Pledge"][]> key={"pledges-"+revision} path="/partner/commitments" token={token}>{items=>items.length?items.map(p=><article className="paper" key={p.id}><p>{t("Promised","Kilichoahidiwa")}: {p.units} · {t("Received","Kilichopokelewa")}: {p.received} · {t("Delivery date","Tarehe")}: {p.eta}</p><small>{p.cancelled?t("Cancelled","Imefutwa"):p.received===p.units?t("Delivered","Imepokelewa"):t("Awaiting delivery","Inasubiri upokeaji")}</small></article>):<p>{t("No commitments yet.","Hakuna ahadi bado.")}</p>}</Load>
+  </Block>
+}
 export function Portal({
   session,
   save,
@@ -686,6 +733,7 @@ export function Portal({
       <nav className="wrap portal">
         {Object.entries({
           "": t("Home", "Mwanzo"),
+          needs: t("Verified needs", "Mahitaji yaliyothibitishwa"),
           requests: t("My requests", "Maombi yangu"),
           events: t("Events", "Matukio"),
           resources: t("Resources", "Nyenzo"),
@@ -720,6 +768,7 @@ export function Portal({
               }
             />
             <Route path="requests" element={<History token={token} />} />
+            <Route path="needs" element={<Needs token={token} />} />
             <Route path="events" element={<Events token={token} />} />
             <Route path="events/:id" element={<Visit token={token} />} />
             <Route path="resources" element={<Resources token={token} />} />

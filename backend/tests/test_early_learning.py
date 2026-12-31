@@ -111,6 +111,13 @@ def test_bilingual_age_library_review(c, staff, org):
     records = c.get(BASE + "/learning", headers=guardian).json()
     assert len(records) == 1 and records[0]["title_sw"] == "Hadithi ya majaribio"
     assert c.get(BASE + "/learning", headers=student).json() == []
+    query = {"locale": "sw", "query": "Hadithi"}
+    assert (
+        c.post(BASE + "/learning/rights/search", headers=guardian, json=query).json()[0]["id"]
+        == cid
+    )
+    assert c.post(BASE + "/learning/rights/search", headers=student, json=query).json() == []
+
     assert (
         c.get(
             f"{BASE}/schools/{school['id']}/learning?age_band=6-9", headers=teacher["headers"]
