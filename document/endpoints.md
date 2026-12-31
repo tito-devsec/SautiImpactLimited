@@ -66,6 +66,7 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | GET | `/api/v1/public/updates` | – | 200 Published[] | Public |
 | GET | `/api/v1/public/resources` | – | 200 Published[] | Public |
 | GET | `/api/v1/partner/resources` | – | 200 Published[] | Staff |
+| POST | `/api/v1/admin/outreach/{request_id}/school-invite` | SchoolInvitation | 201 InviteInfo | Staff |
 | POST | `/api/v1/organizations/{org_id}/passes` | – | 201 AccessCode | Staff |
 | POST | `/api/v1/voice` | Feedback | 201 AccessCode | Public |
 | POST | `/api/v1/voice/status` | Ticket | 200 Status | Public |

@@ -446,3 +446,54 @@ def article_preview(s: DB, admin: Admin, article_id: UUID) -> Article:
     r = one(s, "SELECT category,content FROM public_article WHERE id=:i", i=article_id)
     require(r, 404, "article_unavailable")
     return Article(**r["content"], category=r["category"], publication_consent_checked=True)
+
+
+class SchoolInvitation(Invitation):
+    school_id: UUID
+    role: Literal["head", "teacher", "matron", "safeguarding"]
+    verified_adult_and_school: Literal[True]
+
+
+@router.post("/admin/outreach/{request_id}/school-invite", status_code=201)
+def school_invite(s: DB, admin: Admin, request_id: UUID, body: SchoolInvitation) -> InviteInfo:
+    """Bind an adult's pilot application to a school and an independently checked role."""
+    row = one(
+        s,
+        """SELECT id FROM public_request WHERE id=:i AND kind='pilot' AND partner IS NULL
+        AND status IN ('submitted','in_review','approved') FOR UPDATE""",
+        i=request_id,
+    )
+    require(row, 409, "review_unavailable")
+    require(
+        one(
+            s,
+            "SELECT id FROM organization WHERE id=:i AND verified AND kind='school' FOR SHARE",
+            i=body.school_id,
+        ),
+        404,
+        "school_not_found",
+    )
+    previous = one(
+        s,
+        """SELECT i.id, i.claimed FROM staff_invite i JOIN school_invitation a
+        ON a.invite=i.id WHERE a.application=:i FOR UPDATE OF i""",
+        i=request_id,
+    )
+    if previous:
+        require(not previous["claimed"], 409, "already_enrolled")
+        execute(s, "DELETE FROM staff_invite WHERE id=:i", i=previous["id"])
+    ticket = invite(s, admin, Invitation(username=body.username))
+    execute(
+        s,
+        """INSERT INTO school_invitation(invite,application,school,role)
+        VALUES(:i,:r,:o,:role)""",
+        i=ticket.id,
+        r=request_id,
+        o=body.school_id,
+        role=body.role,
+    )
+    execute(
+        s, "UPDATE public_request SET status='approved',updated=now() WHERE id=:i", i=request_id
+    )
+    audit(s, admin.id, "school_staff_invited_" + body.role, ticket.id)
+    return ticket
