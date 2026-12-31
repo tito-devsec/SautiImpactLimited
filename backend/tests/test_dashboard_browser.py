@@ -75,6 +75,7 @@ def test_dashboard_routes(c, school, staff, org):
 
         def login(kind, account):
             page.goto(URL + "login?method=username")
+            expect(page.locator(".entry-tools img")).to_be_visible()
             for key in ("username", "password"):
                 field(key).fill(account[key])
             if "secret" in account:
@@ -112,6 +113,7 @@ def test_dashboard_routes(c, school, staff, org):
             page.goto(
                 URL + "register?method=form&as=" + ("school" if kind == "school" else "partner")
             )
+            expect(page.locator(".entry-tools img")).to_be_visible()
             for name, value in dict(payload(), kind=kind).items():
                 if name == "kind" and kind == "school":
                     continue
@@ -140,6 +142,13 @@ def test_dashboard_routes(c, school, staff, org):
         submit()
         expect(page).to_have_url(URL + "login?method=username")
         login("partner", dict(username=username, password=password, secret=key))
+        expect(page.locator(".role-government")).to_be_visible()
+        for width in (360, 1280):
+            page.set_viewport_size({"width": width, "height": 850})
+            intro = page.locator(".role-intro").bounding_box()
+            heading = page.locator(".workspace-heading").bounding_box()
+            assert intro["y"] >= heading["y"] + heading["height"]
+            no_overflow()
         sweep("partner")
         page.locator('.workspace-nav a[href="#/partner/needs"]').click()
         page.goto(URL + "school/learners")
@@ -156,6 +165,10 @@ def test_dashboard_routes(c, school, staff, org):
             ).is_success
             route = "coordinator" if role == "coordinator" else "school"
             login(route, member)
+            if role in ("matron", "coordinator"):
+                expect(page.locator(".role-" + role)).to_be_visible()
+            if role == "matron":
+                expect(page.locator('.workspace-nav a[href="#/school/links"]')).to_have_count(0)
             sweep(route)
             expect(page.locator('.workspace-nav a[href="#/school/learners"]')).to_have_count(0)
             logout()

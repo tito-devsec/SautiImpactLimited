@@ -1,3 +1,4 @@
+import { partnerHomes } from "./partner-homes";
 import { Inbox } from "./inbox";
 import { Overview, DashboardFrame, type Destination } from "./dashboard";
 import {
@@ -863,6 +864,7 @@ function NeedCard({
   );
 }
 function Needs({ token }: { token: string }) {
+  const selected = new URLSearchParams(useLocation().search).get("need");
   const t = useText(),
     [offset, setOffset] = useState(0),
     [revision, refresh] = useState(0),
@@ -912,7 +914,9 @@ function Needs({ token }: { token: string }) {
             )}
             {items.length > 0 && (
               <div className="needs-grid">
-                {items.map((n) => (
+                {[...items].sort((a, b) =>
+                  Number(b.id === selected) - Number(a.id === selected)
+                ).map((n) => (
                   <NeedCard
                     key={n.id}
                     need={n}
@@ -985,6 +989,7 @@ export function Portal({
     loc = useLocation();
   if (!session) return <Navigate to="/login" replace />;
   const { profile: p, token } = session;
+  const Home = p.kind === "ngo" ? null : partnerHomes[p.kind];
   const links: Destination[] = [
     { path: "", label: t("Overview", "Muhtasari"), icon: House },
     {
@@ -1006,6 +1011,20 @@ export function Portal({
       icon: UserRound,
     },
   ];
+  const priority = {
+    ngo: ["needs", "events", "requests"],
+    government: ["impact", "needs", "resources"],
+    donor: ["needs", "impact", "requests"],
+    community: ["events", "resources", "requests"],
+    school: ["requests", "events", "resources"],
+  }[p.kind];
+  const rank = (item: Destination) =>
+    !item.path
+      ? -1
+      : priority.includes(item.path)
+        ? priority.indexOf(item.path)
+        : priority.length;
+  links.sort((a, b) => rank(a) - rank(b));
   return (
     <DashboardFrame
       token={token}
@@ -1021,14 +1040,18 @@ export function Portal({
             <Route
               index
               element={
-                <Overview
-                  token={token}
-                  links={links}
-                  name={p.contact}
-                  title={p.organization}
-                  description={interests(t)[p.interest]}
-                  root="/partner"
-                />
+                Home ? (
+                  <Home token={token} profile={p} />
+                ) : (
+                  <Overview
+                    token={token}
+                    links={links}
+                    name={p.contact}
+                    title={p.organization}
+                    description={interests(t)[p.interest]}
+                    root="/partner"
+                  />
+                )
               }
             />
             <Route

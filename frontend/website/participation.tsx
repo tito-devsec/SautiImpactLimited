@@ -15,7 +15,7 @@ import { OrganizationPicker, Operation } from "./resources";
 import mark from "../public/brand/icon.svg";
 
 type Kind = S["ActivityInfo"]["activity"];
-const labels = (t: T) => ({
+export const pollLabels = (t: T) => ({
   water: t("Clean water", "Maji safi"),
   supplies: t("School supplies", "Vifaa vya shule"),
   access: t("Accessibility", "Ufikivu"),
@@ -207,8 +207,10 @@ function Issue({ token, school }: { token: string; school: string }) {
                           </option>
                           {polls.map((p) => (
                             <option key={p.id} value={p.id}>
-                              {p.options.map((x) => labels(t)[x]).join(" / ")} ·{" "}
-                              {p.closes} · {p.id.slice(0, 6)}
+                              {p.options
+                                .map((x) => pollLabels(t)[x])
+                                .join(" / ")}{" "}
+                              · {p.closes} · {p.id.slice(0, 6)}
                             </option>
                           ))}
                         </select>
@@ -306,7 +308,7 @@ function Response({ token, toggle }: { token: string; toggle: () => void }) {
                     [
                       title,
                       note,
-                      ...data.options.map((x) => labels(t)[x]),
+                      ...data.options.map((x) => pollLabels(t)[x]),
                     ].join(". "),
                   );
                   speech.lang = t("en-GB", "sw-TZ");
@@ -364,7 +366,7 @@ function Response({ token, toggle }: { token: string; toggle: () => void }) {
                           value={k}
                         />
                         <Icon />
-                        {labels(t)[k]}
+                        {pollLabels(t)[k]}
                       </label>
                     );
                   })

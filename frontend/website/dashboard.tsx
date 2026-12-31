@@ -366,7 +366,7 @@ function Summary({
   const serviceLinks = actions.slice(0, 6);
   const shortcuts: Record<string, string> = {
     needs: t("Needs", "Mahitaji"),
-    requests: t("Requests", "Maombi"),
+    requests: t("Alerts", "Taarifa"),
     profile: t("Profile", "Wasifu"),
     resources: school ? t("Stock", "Akiba") : t("Resources", "Nyenzo"),
     links: t("Links", "Viungo"),
@@ -388,10 +388,15 @@ function Summary({
             <em>{name}</em>
           </h2>
           <p>
-            {t(
-              "Here’s what needs your attention today.",
-              "Angalia yanayohitaji ufuatiliaji leo.",
-            )}
+            {partner
+              ? t(
+                  "Plan supplies and services for schools with open requests.",
+                  "Panga vifaa na huduma kwa shule zenye maombi wazi.",
+                )
+              : t(
+                  "Here’s what needs your attention today.",
+                  "Angalia yanayohitaji ufuatiliaji leo.",
+                )}
           </p>
         </div>
         <div className="shortcuts">

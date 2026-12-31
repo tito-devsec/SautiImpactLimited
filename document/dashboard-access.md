@@ -80,3 +80,27 @@ Test with synthetic adult details in staging. From either entry page, choose Goo
 Open the bell, switch between all, unread and read, then open the full inbox. Search the list, change categories, expand a row and check the unread count. Mark the page read and reopen it. A later change of status should make that request unread again. Check English and Swahili on a phone. Dates use Africa/Dar_es_Salaam.
 
 Partner inboxes use GET /partner/notifications and PUT /partner/notifications/read. Each page contains up to 50 current request statuses for the signed-in partner. Filters, counts and bulk actions apply to that page. School, guardian and coordinator inboxes use the existing event notification and individual read routes. Test access and read receipts with separate accounts using `python -m pytest -q tests/test_identity.py` in the disposable backend environment.
+
+## Role-specific home screens
+
+The sign-in service chooses the workspace. The partner profile supplies the organization type. Staff tools use verified memberships and the permissions returned by `/events/context`. These views reuse the existing [API contract](openapi.json) under `/api/v1`. Display order and query parameters never grant permissions.
+
+| Account | Starting view | Manual check |
+|---|---|---|
+| NGO | Open needs, five-week demand and pledge coverage | Open a verified need and check its unallocated quantity. |
+| Government | District comparison and published reach | Expand a district and compare open requests with those shared with this office. |
+| Donor | Pledge delivery progress and upcoming needs | Select a need. It should appear first in the current grid if still available. |
+| Community | Calendar with access arrangements and local feedback | Open a visit, check access features and find the host or join form. |
+| School representative | School contact, applications and visit requests | Check the application status. Learner tools should be absent. |
+| Coordinator | Outstanding deliveries by date, overdue totals and new opportunities | Select a partner organization and open its pledges. Event creation requires permission. |
+| Matron | Stock and incoming deliveries, or participation and consent for a designated focal matron | Check both assignments. Only a focal matron can issue single-use participation links for eligible learners at the assigned school. |
+
+### Data boundaries
+
+- Partner views use their own profile, requests, opportunities and commitments, plus public events and published results. A school representative is a partner. School staff access requires a separate assignment.
+- District figures count requests on the first page of shared opportunities (up to 50). They do not measure all district needs. The reach figures come from a separate published snapshot.
+- Staff shortcuts prioritize existing organization choices. The API independently checks access. The home screens omit learner identities and case details.
+
+### Regression checks
+
+Open `#/login` and `#/register` in English and Kiswahili. Check that the wordmark leads home. At 360 and 1280 pixels, verify the title clears the navigation and the main action stays visible. Check each row above using approved test accounts. Sign out between roles and verify protected URLs return to login. The optional Chromium suite in `backend/tests/test_dashboard_browser.py` exercises the production build against a disposable database.
