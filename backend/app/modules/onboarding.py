@@ -153,5 +153,28 @@ def confirm(s: DB, body: Confirm) -> OK:
         uid=uid,
         i=row["id"],
     )
+    school = one(
+        s,
+        """SELECT school,role FROM school_invitation WHERE invite=:i""",
+        i=row["id"],
+    )
+    if school:
+        require(
+            one(
+                s,
+                "SELECT id FROM organization WHERE id=:o AND verified AND kind='school' FOR SHARE",
+                o=school["school"],
+            ),
+            409,
+            "school_not_verified",
+        )
+        execute(
+            s,
+            "INSERT INTO membership(org,staff_id,role) VALUES(:o,:u,:role)",
+            o=school["school"],
+            u=uid,
+            role=school["role"],
+        )
+        audit(s, row["creator"], "school_role_" + school["role"], uid)
     audit(s, uid, "staff_enrolled", uid)
     return OK()

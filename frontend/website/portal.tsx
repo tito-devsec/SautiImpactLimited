@@ -1,18 +1,24 @@
-import { useRef, useState, type ReactNode, type FormEvent } from "react";
+import { DashboardFrame, type Destination } from "./dashboard";
 import {
-  Link,
-  NavLink,
-  Navigate,
-  Route,
-  Routes,
-  useLocation,
-} from "react-router-dom";
+  AccountLinks,
+  signIn,
+  type Session,
+  type PartnerSession,
+} from "./accounts";
+import { useRef, useState, type ReactNode, type FormEvent } from "react";
+import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import {
   CheckCircle,
   Download,
   KeyRound,
   LogIn,
-  LogOut,
+  House,
+  Package,
+  ClipboardList,
+  CalendarDays,
+  BookOpen,
+  ChartNoAxesColumn,
+  UserRound,
   Send,
   Save,
 } from "lucide-react";
@@ -31,13 +37,16 @@ import {
 import { date, Events, Impact, Pager, programs, Visit } from "./pages";
 
 type Profile = S["Profile"];
-type Session = { token: string; profile: Profile; expires: string };
+
 type Fields = Record<string, string>;
 const kinds = (t: T) => ({
   ngo: t("NGO partner", "Shirika lisilo la serikali"),
   government: t("Government / ministry", "Serikali au wizara"),
   donor: t("Donor / company", "Mfadhili au kampuni"),
-  school: t("School representative", "Mwakilishi wa shule"),
+  school: t(
+    "School representative (partner access only)",
+    "Mwakilishi wa shule (huduma za mshirika pekee)",
+  ),
   community: t("Social welfare / community", "Ustawi wa jamii au jumuiya"),
 });
 const interests = (t: T) => ({
@@ -128,6 +137,11 @@ function Form({
   }
   return (
     <form noValidate className={bad ? "invalid" : ""} onSubmit={run}>
+      {preview && (
+        <p className="notice" role="status">
+          {errorText(new Failure("preview"), t)}
+        </p>
+      )}
       <fieldset disabled={preview}>{children}</fieldset>
       {bad && (
         <p role="alert">
@@ -138,7 +152,6 @@ function Form({
         </p>
       )}
       {!!err && <p role="alert">{errorText(err, t)}</p>}
-      {preview && <p role="status">{errorText(new Failure("preview"), t)}</p>}
       <button className="btn" type="submit" disabled={busy || preview}>
         <Icon />
         {busy ? t("Please wait…", "Subiri…") : label}
@@ -176,7 +189,7 @@ export function RequestForm({
               "Imepokelewa. Hifadhi kumbukumbu hii.",
             )}{" "}
         {!edit && <code>{success}</code>}
-        {type === "partner-applications" && (
+        {(type === "partner-applications" || school) && (
           <p>
             {t(
               "After verification, Sauti will share an invitation through a confirmed adult contact.",
@@ -366,62 +379,105 @@ export function RequestForm({
   );
 }
 export function Register() {
-  const t = useText();
+  const t = useText(),
+    account = new URLSearchParams(useLocation().search).get("as"),
+    school = account === "school";
+  if (account === "student" || account === "guardian")
+    return <Navigate replace to="/login?as=student" />;
+  const kind = school ? "school" : "partner";
   return (
     <>
       <Intro
-        title={t("Register as a partner", "Jisajili kama mshirika")}
+        title={
+          school
+            ? t("Register your school", "Sajili shule yako")
+            : t("Register as a partner", "Jisajili kama mshirika")
+        }
         copy={t(
           "Students access Sauti through their school.",
           "Wanafunzi hupata huduma za Sauti kupitia shule zao.",
         )}
       />
       <div className="wrap section narrow">
+        <AccountLinks selected={kind} register />
+        {school && (
+          <p>
+            {t(
+              "Use your school contact details. Include the district and your staff role in the message. Sauti verifies the school and your role before issuing an invitation.",
+              "Tumia mawasiliano ya shule. Andika wilaya na wadhifa wako kwenye ujumbe. Sauti itahakiki shule na wadhifa kabla ya kutoa mwaliko.",
+            )}
+          </p>
+        )}
         <p>
           {t(
             "Your application is reviewed before access is granted. Already invited?",
             "Maombi yako yatahakikiwa kabla ya kupata akaunti. Una mwaliko?",
           )}{" "}
-          <Link to="/login?activate=1">
+          <Link
+            to={school ? "/login?activate=1&as=school" : "/login?activate=1"}
+          >
             {t("Activate account", "Washa akaunti")}
           </Link>
         </p>
-        <RequestForm type="partner-applications" />
+        <RequestForm
+          key={kind}
+          type={school ? "pilot-applications" : "partner-applications"}
+        />
+        <Link to={"/login?as=" + kind}>
+          {t("Already have an account? Sign in", "Una akaunti? Ingia")}
+        </Link>
       </div>
     </>
   );
 }
-export function Login({
-  logged,
-  login,
-}: {
-  logged: boolean;
-  login: (s: Session) => void;
-}) {
+export function Login({ login }: { login: (s: Session) => void }) {
   const t = useText(),
     loc = useLocation(),
-    activate = loc.search.includes("activate=1");
+    params = new URLSearchParams(loc.search),
+    activate = params.get("activate") === "1",
+    personal = !activate && params.get("as") === "student",
+    school = params.get("as") === "school",
+    kind = personal ? "student" : school ? "school" : "partner";
   const [setup, set] = useState<{
       token: string;
       secret: string;
       name: string;
     } | null>(null),
     [done, finish] = useState(false);
-  if (logged) return <Navigate replace to="/partner" />;
   return (
-    <div className="wrap section narrow">
+    <div className="wrap section narrow account-entry">
+      {!activate && <AccountLinks selected={kind} />}
       <h1>
         {activate
           ? t("Activate account", "Washa akaunti")
-          : t("Partner login", "Ingia kama mshirika")}
+          : personal
+            ? t("Student or guardian login", "Ingia kama mwanafunzi au mlezi")
+            : school
+              ? t("School login", "Ingia kama mfanyakazi wa shule")
+              : t("Partner login", "Ingia kama mshirika")}
       </h1>
       <p>
-        {t(
-          "Students access Sauti through their school.",
-          "Wanafunzi hupata huduma za Sauti kupitia shule zao.",
-        )}
+        {personal
+          ? t(
+              "Use the username and password issued by your school. For ages 6–9, a parent or guardian signs in. Ask your focal teacher for access or a reset.",
+              "Tumia jina na nenosiri ulilopewa shuleni. Kwa watoto wa miaka 6–9, mzazi au mlezi ndiye anayeingia. Omba akaunti au nenosiri jipya kwa mwalimu mlezi.",
+            )
+          : activate
+            ? t(
+                "Use the private invitation you received after verification.",
+                "Tumia mwaliko wako wa faragha uliopokea baada ya uhakiki.",
+              )
+            : school
+              ? t(
+                  "School heads, teachers, matrons and assigned welfare officers use their verified staff account.",
+                  "Wakuu wa shule, walimu, walezi na maafisa ustawi waliopangiwa hutumia akaunti zao zilizohakikiwa.",
+                )
+              : t(
+                  "For verified NGOs, government, companies, donors and community representatives.",
+                  "Kwa mashirika, serikali, kampuni, wafadhili na wawakilishi wa jamii waliohakikiwa.",
+                )}
       </p>
-      {done && (
+      {done && !activate && (
         <p role="status">
           {t(
             "Account activated. Sign in below.",
@@ -430,7 +486,7 @@ export function Login({
         </p>
       )}
       <Form
-        key={String(activate) + !!setup}
+        key={kind + String(activate) + !!setup}
         icon={activate ? KeyRound : LogIn}
         label={activate ? t("Continue", "Endelea") : t("Log in", "Ingia")}
         submit={async (f) => {
@@ -454,24 +510,10 @@ export function Login({
             });
             set(null);
             finish(true);
-            window.location.hash = "/login";
+            window.location.hash = school ? "/login?as=school" : "/login";
             return;
           }
-          const auth = await api<S["Token"]>("/auth/login", "", f);
-          try {
-            const profile = await api<Profile>(
-              "/partner/profile",
-              auth.access_token,
-            );
-            login({
-              profile,
-              token: auth.access_token,
-              expires: auth.expires_at,
-            });
-          } catch (e) {
-            await api("/auth/logout", auth.access_token, {}).catch(() => {});
-            throw e;
-          }
+          login(await signIn(f, personal));
         }}
       >
         {activate ? (
@@ -505,7 +547,9 @@ export function Login({
               required
               name="username"
               autoComplete="username"
-              pattern="[a-z0-9._\-]{3,64}"
+              autoCapitalize="none"
+              spellCheck={false}
+              pattern={personal ? "p-[a-f0-9]{24}" : "[a-z0-9._\\-]{3,64}"}
             />
           </label>
         )}
@@ -525,7 +569,7 @@ export function Login({
             />
           </label>
         )}
-        {(!activate || setup) && (
+        {!personal && (!activate || setup) && (
           <label>
             {t("6-digit authenticator code", "Msimbo wa tarakimu 6")}
             <input
@@ -547,19 +591,31 @@ export function Login({
           {t("Terms of Use", "Masharti ya Matumizi")}
         </Link>
       </p>
-      <div className="actions">
-        <Link
-          onClick={() => set(null)}
-          to={activate ? "/login" : "/login?activate=1"}
-        >
-          {activate
-            ? t("Log in", "Ingia")
-            : t("Activate invitation", "Tumia mwaliko")}
-        </Link>
-        <Link to="/register">
-          {t("Register as partner", "Jisajili kama mshirika")}
-        </Link>
-      </div>
+      {!personal && (
+        <div className="actions">
+          <Link
+            onClick={() => set(null)}
+            to={
+              activate
+                ? school
+                  ? "/login?as=school"
+                  : "/login"
+                : school
+                  ? "/login?activate=1&as=school"
+                  : "/login?activate=1"
+            }
+          >
+            {activate
+              ? t("Log in", "Ingia")
+              : t("Activate invitation", "Tumia mwaliko")}
+          </Link>
+          <Link to={school ? "/register?as=school" : "/register"}>
+            {school
+              ? t("Register your school", "Sajili shule yako")
+              : t("Register as partner", "Jisajili kama mshirika")}
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
@@ -656,59 +712,197 @@ function Resources({ token }: { token: string }) {
     </Block>
   );
 }
-const resourceLabels = (t: T): Record<S["Opportunity"]["kind"], string> => ({
+export const resourceLabels = (
+  t: T,
+): Record<S["Opportunity"]["kind"], string> => ({
   pads: t("Menstrual supplies (pads)", "Vifaa vya hedhi (pedi)"),
   workshop: t("Education workshop (session)", "Semina ya elimu"),
-  interpreters: t("Sign-language interpretation (sessions)", "Ukalimani wa lugha ya alama (vipindi)"),
-  wheelchair_repair: t("Wheelchair repair (jobs)", "Matengenezo ya viti vya magurudumu"),
+  interpreters: t(
+    "Sign-language interpretation (sessions)",
+    "Ukalimani wa lugha ya alama (vipindi)",
+  ),
+  wheelchair_repair: t(
+    "Wheelchair repair (jobs)",
+    "Matengenezo ya viti vya magurudumu",
+  ),
   accessible_toilet: t("Accessible toilet (facilities)", "Vyoo vinavyofikika"),
   transport: t("Accessible transport (trips)", "Usafiri jumuishi (safari)"),
   braille_materials: t("Braille materials (items)", "Vifaa vya nukta nundu"),
   learning_kits: t("Learning kits (kits)", "Vifaa vya kujifunzia"),
   hygiene_kits: t("Hygiene kits (kits)", "Vifaa vya usafi"),
-  retention_support: t("School retention support (sessions)", "Msaada wa kuendelea na elimu (vipindi)")
+  retention_support: t(
+    "School retention support (sessions)",
+    "Msaada wa kuendelea na elimu (vipindi)",
+  ),
 });
-function OfferForm({ token, need, onDone }: {token:string;need:S["Opportunity"];onDone:()=>void}) {
-  const t=useText(), key=useRef<{body:string;id:string} | undefined>(undefined);
-  return <Form label={t("Pledge support","Ahidi msaada")} submit={async f=>{
-    const body={units:Number(f.units),eta:f.eta};
-    if(!Number.isSafeInteger(body.units)||body.units<1||body.units>need.remaining||!body.eta||body.eta>need.due) throw new Failure("invalid_input");
-    const signature=JSON.stringify(body);
-    if(key.current?.body!==signature) key.current={body:signature,id:crypto.randomUUID()};
-    await api<S["ID"]>("/partner/opportunities/"+need.id+"/pledges",token,body,"POST",key.current.id);
-    onDone();
-  }}>
-    <label>{t("Quantity","Kiasi")}<input name="units" type="number" min={1} max={need.remaining} required /></label>
-    <label>{t("Delivery date","Tarehe ya kuwasilisha")}<input name="eta" type="date" max={need.due} required /></label>
-  </Form>
+function OfferForm({
+  token,
+  need,
+  onDone,
+}: {
+  token: string;
+  need: S["Opportunity"];
+  onDone: () => void;
+}) {
+  const t = useText(),
+    key = useRef<{ body: string; id: string } | undefined>(undefined);
+  return (
+    <Form
+      label={t("Pledge support", "Ahidi msaada")}
+      submit={async (f) => {
+        const body = { units: Number(f.units), eta: f.eta };
+        if (
+          !Number.isSafeInteger(body.units) ||
+          body.units < 1 ||
+          body.units > need.remaining ||
+          !body.eta ||
+          body.eta > need.due
+        )
+          throw new Failure("invalid_input");
+        const signature = JSON.stringify(body);
+        if (key.current?.body !== signature)
+          key.current = { body: signature, id: crypto.randomUUID() };
+        await api<S["ID"]>(
+          "/partner/opportunities/" + need.id + "/pledges",
+          token,
+          body,
+          "POST",
+          key.current.id,
+        );
+        onDone();
+      }}
+    >
+      <label>
+        {t("Quantity", "Kiasi")}
+        <input
+          name="units"
+          type="number"
+          min={1}
+          max={need.remaining}
+          required
+        />
+      </label>
+      <label>
+        {t("Delivery date", "Tarehe ya kuwasilisha")}
+        <input name="eta" type="date" max={need.due} required />
+      </label>
+    </Form>
+  );
 }
-function Needs({token}:{token:string}) {
-  const t=useText(),[offset,setOffset]=useState(0),[revision,refresh]=useState(0),[submitted,setSubmitted]=useState(false);
-  const labels=resourceLabels(t);
-  return <Block title={t("Verified school & community needs","Mahitaji yaliyothibitishwa ya shule na jamii")}>
-    <p>{t("Only school-approved institutional needs shared with your verified organization appear here. Quantities are current when loaded; a pledge reserves resources against the remaining need. Children’s identities and private requests are never shared.","Mahitaji ya taasisi yaliyoidhinishwa na shule na kushirikishwa na taasisi yako pekee huonekana hapa. Kiasi ni cha wakati data ilipopakiwa. Ahadi hupunguza hitaji lililobaki. Utambulisho na maombi binafsi ya watoto hayashirikishwi.")}</p>
-    <button className="plain" onClick={()=>refresh(x=>x+1)}>{t("Refresh needs","Sasisha mahitaji")}</button>
-    {submitted&&<p className="notice" role="status">{t("Your pledge was recorded. The school will confirm delivery.","Ahadi yako imerekodiwa. Shule itathibitisha upokeaji.")}</p>}
-    <Load<S["Opportunity"][]> key={revision} path={"/partner/opportunities?offset="+offset} token={token}>{items=><>
-      {!items.length&&<p>{t("No assigned needs are currently available. Ask Sauti to verify your organization and coordinate school access.","Hakuna mahitaji yaliyopewa taasisi yako sasa. Omba Sauti ithibitishe taasisi na kuratibu ufikiaji wa shule.")}</p>}
-      {items.map(n=><article key={n.id} className="paper">
-        <h3>{labels[n.kind]}</h3><p><strong>{n.school_name}</strong> · {n.district}{n.community_name?" · "+n.community_name:""}</p>
-        <p>{t("Required","Kinachohitajika")}: {n.units} · {t("Unallocated","Bado hakijaahidiwa")}: {n.remaining} · {t("Delivered","Kilichopokelewa")}: {n.delivered}</p>
-        <p>{t("Needed by","Kinahitajika kufikia")}: {n.due}</p>
-        {n.remaining>0&&<OfferForm token={token} need={n} onDone={()=>{setSubmitted(true);refresh(x=>x+1)}}/>}
-      </article>)}
-      <Pager offset={offset} set={setOffset} count={items.length}/>
-    </>}</Load>
-    <h3>{t("Organization commitments","Ahadi za taasisi")}</h3>
-    <Load<S["Pledge"][]> key={"pledges-"+revision} path="/partner/commitments" token={token}>{items=>items.length?items.map(p=><article className="paper" key={p.id}><p>{t("Promised","Kilichoahidiwa")}: {p.units} · {t("Received","Kilichopokelewa")}: {p.received} · {t("Delivery date","Tarehe")}: {p.eta}</p><small>{p.cancelled?t("Cancelled","Imefutwa"):p.received===p.units?t("Delivered","Imepokelewa"):t("Awaiting delivery","Inasubiri upokeaji")}</small></article>):<p>{t("No commitments yet.","Hakuna ahadi bado.")}</p>}</Load>
-  </Block>
+function Needs({ token }: { token: string }) {
+  const t = useText(),
+    [offset, setOffset] = useState(0),
+    [revision, refresh] = useState(0),
+    [submitted, setSubmitted] = useState(false);
+  const labels = resourceLabels(t);
+  return (
+    <Block
+      title={t(
+        "Verified school & community needs",
+        "Mahitaji yaliyothibitishwa ya shule na jamii",
+      )}
+    >
+      <p>
+        {t(
+          "Only school-approved institutional needs shared with your verified organization appear here. Quantities are current when loaded; a pledge reserves resources against the remaining need. Children’s identities and private requests are never shared.",
+          "Mahitaji ya taasisi yaliyoidhinishwa na shule na kushirikishwa na taasisi yako pekee huonekana hapa. Kiasi ni cha wakati data ilipopakiwa. Ahadi hupunguza hitaji lililobaki. Utambulisho na maombi binafsi ya watoto hayashirikishwi.",
+        )}
+      </p>
+      <button className="plain" onClick={() => refresh((x) => x + 1)}>
+        {t("Refresh needs", "Sasisha mahitaji")}
+      </button>
+      {submitted && (
+        <p className="notice" role="status">
+          {t(
+            "Your pledge was recorded. The school will confirm delivery.",
+            "Ahadi yako imerekodiwa. Shule itathibitisha upokeaji.",
+          )}
+        </p>
+      )}
+      <Load<S["Opportunity"][]>
+        key={revision}
+        path={"/partner/opportunities?offset=" + offset}
+        token={token}
+      >
+        {(items) => (
+          <>
+            {!items.length && (
+              <p>
+                {t(
+                  "No assigned needs are currently available. Ask Sauti to verify your organization and coordinate school access.",
+                  "Hakuna mahitaji yaliyopewa taasisi yako sasa. Omba Sauti ithibitishe taasisi na kuratibu ufikiaji wa shule.",
+                )}
+              </p>
+            )}
+            {items.map((n) => (
+              <article key={n.id} className="paper">
+                <h3>{labels[n.kind]}</h3>
+                <p>
+                  <strong>{n.school_name}</strong> · {n.district}
+                  {n.community_name ? " · " + n.community_name : ""}
+                </p>
+                <p>
+                  {t("Required", "Kinachohitajika")}: {n.units} ·{" "}
+                  {t("Unallocated", "Bado hakijaahidiwa")}: {n.remaining} ·{" "}
+                  {t("Delivered", "Kilichopokelewa")}: {n.delivered}
+                </p>
+                <p>
+                  {t("Needed by", "Kinahitajika kufikia")}: {n.due}
+                </p>
+                {n.remaining > 0 && (
+                  <OfferForm
+                    token={token}
+                    need={n}
+                    onDone={() => {
+                      setSubmitted(true);
+                      refresh((x) => x + 1);
+                    }}
+                  />
+                )}
+              </article>
+            ))}
+            <Pager offset={offset} set={setOffset} count={items.length} />
+          </>
+        )}
+      </Load>
+      <h3>{t("Organization commitments", "Ahadi za taasisi")}</h3>
+      <Load<S["Pledge"][]>
+        key={"pledges-" + revision}
+        path="/partner/commitments"
+        token={token}
+      >
+        {(items) =>
+          items.length ? (
+            items.map((p) => (
+              <article className="paper" key={p.id}>
+                <p>
+                  {t("Promised", "Kilichoahidiwa")}: {p.units} ·{" "}
+                  {t("Received", "Kilichopokelewa")}: {p.received} ·{" "}
+                  {t("Delivery date", "Tarehe")}: {p.eta}
+                </p>
+                <small>
+                  {p.cancelled
+                    ? t("Cancelled", "Imefutwa")
+                    : p.received === p.units
+                      ? t("Delivered", "Imepokelewa")
+                      : t("Awaiting delivery", "Inasubiri upokeaji")}
+                </small>
+              </article>
+            ))
+          ) : (
+            <p>{t("No commitments yet.", "Hakuna ahadi bado.")}</p>
+          )
+        }
+      </Load>
+    </Block>
+  );
 }
 export function Portal({
   session,
   save,
   logout,
 }: {
-  session: Session | null;
+  session: PartnerSession | null;
   save: (p: Profile) => void;
   logout: () => void;
 }) {
@@ -716,39 +910,35 @@ export function Portal({
     loc = useLocation();
   if (!session) return <Navigate to="/login" replace />;
   const { profile: p, token } = session;
+  const links: Destination[] = [
+    { path: "", label: t("Overview", "Muhtasari"), icon: House },
+    {
+      path: "needs",
+      label: t("Verified needs", "Mahitaji yaliyothibitishwa"),
+      icon: Package,
+    },
+    {
+      path: "requests",
+      label: t("My requests", "Maombi yangu"),
+      icon: ClipboardList,
+    },
+    { path: "events", label: t("Events", "Matukio"), icon: CalendarDays },
+    { path: "resources", label: t("Resources", "Nyenzo"), icon: BookOpen },
+    { path: "impact", label: t("Impact", "Matokeo"), icon: ChartNoAxesColumn },
+    {
+      path: "profile",
+      label: t("Edit profile", "Hariri taarifa"),
+      icon: UserRound,
+    },
+  ];
   return (
-    <>
-      <div className="intro">
-        <div className="wrap">
-          <h1>{p.organization}</h1>
-          <p>
-            {kinds(t)[p.kind]} · {p.region}
-          </p>
-          <button className="plain" onClick={logout}>
-            <LogOut />
-            {t("Log out", "Toka")}
-          </button>
-        </div>
-      </div>
-      <nav className="wrap portal">
-        {Object.entries({
-          "": t("Home", "Mwanzo"),
-          needs: t("Verified needs", "Mahitaji yaliyothibitishwa"),
-          requests: t("My requests", "Maombi yangu"),
-          events: t("Events", "Matukio"),
-          resources: t("Resources", "Nyenzo"),
-          impact: t("Impact", "Matokeo"),
-          profile: t("Edit profile", "Hariri taarifa"),
-        }).map(([key, label]) => (
-          <NavLink
-            key={key}
-            end={!key}
-            to={"/partner" + (key ? "/" + key : "")}
-          >
-            {label}
-          </NavLink>
-        ))}
-      </nav>
+    <DashboardFrame
+      title={p.organization}
+      subtitle={kinds(t)[p.kind] + " · " + p.region}
+      root="/partner"
+      links={links}
+      logout={logout}
+    >
       <Load<Profile> key={loc.pathname} path="/partner/profile" token={token}>
         {() => (
           <Routes>
@@ -757,9 +947,56 @@ export function Portal({
               element={
                 <Block title={t("Welcome, ", "Karibu, ") + p.contact}>
                   <p>
-                    {p.email} · {p.phone}
+                    {interests(t)[p.interest]} ·{" "}
+                    <Link to="/partner/profile">
+                      {t("Organization profile", "Taarifa za taasisi")}
+                    </Link>
                   </p>
-                  <p>{interests(t)[p.interest]}</p>
+                  <div className="workspace-metrics">
+                    <Load<S["Opportunity"][]>
+                      path="/partner/opportunities"
+                      token={token}
+                    >
+                      {(items) => (
+                        <Link to="/partner/needs">
+                          <strong>
+                            {items.length === 50 ? "50+" : items.length}
+                          </strong>
+                          {t("Shared needs", "Mahitaji mliyoshirikishwa")}
+                        </Link>
+                      )}
+                    </Load>
+                    <Load<S["Pledge"][]>
+                      path="/partner/commitments"
+                      token={token}
+                    >
+                      {(items) => (
+                        <Link to="/partner/needs">
+                          <strong>
+                            {
+                              items.filter(
+                                (p) => !p.cancelled && p.received < p.units,
+                              ).length
+                            }
+                          </strong>
+                          {t("Open pledges", "Ahadi zilizosalia")}
+                        </Link>
+                      )}
+                    </Load>
+                    <Load<S["RequestSummary"][]>
+                      path="/partner/requests"
+                      token={token}
+                    >
+                      {(items) => (
+                        <Link to="/partner/requests">
+                          <strong>
+                            {items.length === 50 ? "50+" : items.length}
+                          </strong>
+                          {t("Requests", "Maombi")}
+                        </Link>
+                      )}
+                    </Load>
+                  </div>
                   <h3>
                     {t("New partnership inquiry", "Ombi jipya la ushirikiano")}
                   </h3>
@@ -797,6 +1034,6 @@ export function Portal({
           </Routes>
         )}
       </Load>
-    </>
+    </DashboardFrame>
   );
 }
