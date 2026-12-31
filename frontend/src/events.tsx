@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { createRoot } from "react-dom/client";
+
 import type { components } from "./api";
-import "./events.css";
+
 
 type S = components["schemas"];
 type Event = S["AccessibleEvent"];
@@ -28,6 +28,7 @@ const dateTimeInput=(value:string)=>new Intl.DateTimeFormat("sv-SE",{timeZone:"A
 class ApiFailure extends Error { constructor(readonly code:string,readonly status:number){super(code);} }
 async function request<T>(path:string, token:string|null, method="GET", data?:unknown):Promise<T> {
   const response=await fetch(BASE+path,{method,cache:"no-store",headers:{...(token?{Authorization:"Bearer "+token}:{}),...(data===undefined?{}:{"Content-Type":"application/json"})},body:data===undefined?undefined:JSON.stringify(data)});
+  if(response.status===401 && token) window.dispatchEvent(new Event("sauti-session-expired"));
   if(!response.ok){const error=await response.json().catch(()=>({}));throw new ApiFailure(error.code||"request_failed",response.status);}
   return response.json();
 }
@@ -273,14 +274,14 @@ function RightsSearch({api,school,age,teacher,t,lang}:{api:Api,school:string,age
   {!!error&&<p role="alert">{message(error,t)}</p>}{results&&(!results.length?<p>{t("No matching reviewed information. Ask a trusted teacher.","Hakuna taarifa iliyohakikiwa inayolingana. Muulize mwalimu unayemwamini.")}</p>:results.map(r=><article key={r.id}><h3>{t(r.title_en,r.title_sw)}</h3><p>{t(r.body_en,r.body_sw)}</p><Speak text={t(r.body_en,r.body_sw)} t={t} lang={lang}/><a href={r.source} rel="noopener noreferrer" target="_blank">{r.reference}</a></article>))}
   </section>
 }
-function Dashboard({token,mode,t,lang,onLogout}:{token:string,mode:"staff"|"portal",t:T,lang:Lang,onLogout:()=>void}){
+export function Dashboard({token,mode,t,lang,onLogout,initial}:{initial?:string,token:string,mode:"staff"|"portal",t:T,lang:Lang,onLogout:()=>void}){
   const [api]=useState<Api>(()=><R,>(path:string,method?:string,data?:unknown)=>request<R>(path,token,method,data));
-  const [refresh,setRefresh]=useState(0),[screen,setScreen]=useState("events"),[detail,setDetail]=useState<string|null>(null),[edit,setEdit]=useState<Event|null>(null);
+  const [refresh,setRefresh]=useState(0),[screen,setScreen]=useState(initial||"events"),[detail,setDetail]=useState<string|null>(null),[edit,setEdit]=useState<Event|null>(null);
   const reload=()=>setRefresh(v=>v+1),context=useData<Context>(api,"/events/context",refresh);
   const ctx=context.data;
   const list=useData<Event[]>(api,ctx&&ctx.role!=="guardian"&&screen==="events"?"/events":null,refresh),mine=useData<RSVP[]>(api,ctx?.role==="student"&&screen==="my"?"/events/my":null,refresh);
   const nav=(v:string)=>{setScreen(v);setDetail(null);setEdit(null);};
-  return <><div className="toolbar"><nav aria-label={t("Event navigation","Urambazaji wa matukio")}>
+  return <>{!initial&&<div className="toolbar"><nav aria-label={t("Event navigation","Urambazaji wa matukio")}>
     {ctx?.role!=="guardian"&&<button aria-current={screen==="events"?"page":undefined} onClick={()=>nav("events")}>{t("Events","Matukio")}</button>}
     {(ctx?.role==="student"||ctx?.schools.some(s=>s.can_approve||s.can_welfare))&&<button aria-current={screen==="safety"?"page":undefined} onClick={()=>nav("safety")}>{t("Safeguarding","Ulinzi")}</button>}
     {(ctx?.role==="student"||ctx?.schools.some(s=>s.can_approve))&&<button aria-current={screen==="menstrual"?"page":undefined} onClick={()=>nav("menstrual")}>{t("Pad support","Msaada wa pedi")}</button>}
@@ -291,7 +292,8 @@ function Dashboard({token,mode,t,lang,onLogout}:{token:string,mode:"staff"|"port
     {ctx&&<button aria-current={screen==="notices"?"page":undefined} onClick={()=>nav("notices")}>{t("Notifications","Taarifa")}</button>}
     {ctx?.schools.some(s=>s.can_create)&&<button onClick={()=>nav("create")}>{t("+ Create event","+ Tengeneza tukio")}</button>}
     {ctx?.schools.some(s=>s.can_approve)&&<button onClick={()=>nav("learners")}>{t("Learner access","Akaunti za wanafunzi")}</button>}
-    {ctx?.role==="admin"&&<button onClick={()=>nav("setup")}>{t("School access","Ruhusa za shule")}</button>}</nav><button onClick={async()=>{try{await api(mode==="staff"?"/auth/logout":"/portal/logout","POST");}finally{onLogout();}}}>{t("Sign out","Toka")}</button></div>
+    {ctx?.role==="admin"&&<button onClick={()=>nav("setup")}>{t("School access","Ruhusa za shule")}</button>}</nav><button onClick={async()=>{try{await api(mode==="staff"?"/auth/logout":"/portal/logout","POST");}finally{onLogout();}}}>{t("Sign out","Toka")}</button></div>}
+    {initial && initial==="create" && screen==="events" && <button onClick={()=>nav("create")}>{t("Create another event","Ongeza tukio lingine")}</button>}
     <State {...context} t={t} onRetry={reload}>{ctx&&(
       (ctx.role==="guardian"&&screen==="events")||screen==="notices"?<Notices api={api} t={t} lang={lang} refresh={refresh} onRefresh={reload}/>:
       screen==="early"?<EarlyYears api={api} token={token} t={t} ctx={ctx} lang={lang}/>:screen==="learning"?<LearningPage api={api} token={token} t={t} ctx={ctx} lang={lang}/>:screen==="safety"?<SafetyPage api={api} t={t} ctx={ctx} lang={lang}/>:
@@ -304,10 +306,9 @@ function Dashboard({token,mode,t,lang,onLogout}:{token:string,mode:"staff"|"port
       <section><div className="heading"><div><h1>{t("Accessible events","Matukio jumuishi")}</h1><p>{t("School visits, learning, clubs and activities.","Ziara za shule, kujifunza, klabu na shughuli.")}</p></div><button onClick={reload}>{t("Refresh","Sasisha")}</button></div><State {...list} t={t} onRetry={reload}>{list.data?.length?<div className="cards">{list.data.map(e=><EventCard key={e.id} event={e} lang={lang} t={t} onSelect={()=>setDetail(e.id)}/>)}</div>:<p className="state">{t("No events available yet.","Hakuna matukio kwa sasa.")}</p>}</State></section>
     )}</State></>;
 }
-function App(){
+export function App(){
   const [lang,setLang]=useState<Lang>("sw"),[auth,setAuth]=useState<{token:string,mode:"staff"|"portal"}|null>(null),[large,setLarge]=useState(false),[contrast,setContrast]=useState(false);
   const t=langOf(lang);
   useEffect(()=>{document.documentElement.lang=lang;},[lang]);
   return <div className={"app"+(large?" large":"")+(contrast?" high-contrast":"")}><a className="skip" href="#main">{t("Skip to content","Nenda kwenye maudhui")}</a><header><div className="brand">SAUTI<span>{t("Impact · Events","Impact · Matukio")}</span></div><div className="row"><button aria-label={t("Use English","Tumia Kiingereza")} aria-pressed={lang==="en"} onClick={()=>setLang("en")}>EN</button><button aria-label={t("Use Swahili","Tumia Kiswahili")} aria-pressed={lang==="sw"} onClick={()=>setLang("sw")}>SW</button><button aria-pressed={large} onClick={()=>setLarge(v=>!v)}>{t("Large text","Maandishi makubwa")}</button><button aria-pressed={contrast} onClick={()=>setContrast(v=>!v)}>{t("High contrast","Rangi kinzani")}</button></div></header><main id="main">{auth?<Dashboard key={auth.token} {...auth} lang={lang} t={t} onLogout={()=>setAuth(null)}/>:<Login t={t} onLogin={(token,mode)=>setAuth({token,mode})}/>}</main><footer>{t("Sauti Impact · Safe, inclusive participation","Sauti Impact · Ushiriki salama na jumuishi")} · <a href="/#/privacy-policy">{t("Privacy Policy","Sera ya Faragha")}</a> · <a href="/#/terms-of-use">{t("Terms of Use","Masharti ya Matumizi")}</a></footer></div>;
 }
-createRoot(document.getElementById("root")!).render(<App/>);

@@ -1,6 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { HashRouter, Link, Route, Routes, useLocation } from "react-router-dom";
+import {
+  HashRouter,
+  Link,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router-dom";
 import {
   Accessibility,
   ChevronDown,
@@ -33,7 +40,9 @@ import "@fontsource-variable/outfit";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
 
-type Session = { token: string; profile: S["Profile"]; expires: string };
+import { isPersonal, rolePath, type Session } from "./accounts";
+import "./dashboard.css";
+const MemberDashboard = lazy(() => import("./member"));
 function useSetting(key: string) {
   const [value, set] = useState(() => {
     try {
@@ -123,7 +132,12 @@ function Site() {
   }, []);
   const logout = () => {
     if (session)
-      void api("/auth/logout", session.token, {}, "POST").catch(() => {});
+      void api(
+        isPersonal(session) ? "/portal/logout" : "/auth/logout",
+        session.token,
+        {},
+        "POST",
+      ).catch(() => {});
     set(null);
   };
   return (
@@ -149,7 +163,7 @@ function Site() {
           paused,
           togglePhotos,
         }}
-        logged={!!session}
+        logged={session ? rolePath(session) : ""}
       />
       <main tabIndex={-1} ref={main} id="main">
         <Routes>
@@ -176,17 +190,65 @@ function Site() {
           <Route path="/events/:id" element={<Visit />} />
           <Route
             path="/login"
-            element={<Login logged={!!session} login={set} />}
+            element={
+              session ? (
+                <Navigate to={rolePath(session)} replace />
+              ) : (
+                <Login login={set} />
+              )
+            }
+          />
+          {["school", "student", "guardian", "coordinator"].map((kind) => (
+            <Route
+              key={kind}
+              path={"/" + kind + "/*"}
+              element={
+                !session ? (
+                  <Navigate
+                    to={"/login?as=" + (kind === "guardian" ? "student" : kind)}
+                    replace
+                  />
+                ) : session.kind === "partner" || session.kind !== kind ? (
+                  <Navigate to={rolePath(session)} replace />
+                ) : (
+                  <Suspense
+                    fallback={
+                      <p className="wrap section" role="status">
+                        {t("Loading…", "Inapakia…")}
+                      </p>
+                    }
+                  >
+                    <MemberDashboard
+                      session={session}
+                      logout={logout}
+                      lang={sw ? "sw" : "en"}
+                    />
+                  </Suspense>
+                )
+              }
+            />
+          ))}
+          <Route
+            path="/dashboard"
+            element={
+              <Navigate to={session ? rolePath(session) : "/login"} replace />
+            }
           />
           <Route path="/register" element={<Register />} />
           <Route
             path="/partner/*"
             element={
-              <Portal
-                session={session}
-                save={(profile) => session && set({ ...session, profile })}
-                logout={logout}
-              />
+              session && session.kind !== "partner" ? (
+                <Navigate to={rolePath(session)} replace />
+              ) : (
+                <Portal
+                  session={session}
+                  save={(profile) =>
+                    session?.kind === "partner" && set({ ...session, profile })
+                  }
+                  logout={logout}
+                />
+              )
             }
           />
           <Route
@@ -200,7 +262,7 @@ function Site() {
           />
         </Routes>
       </main>
-      <Footer />
+      {!session && <Footer />}
     </Language.Provider>
   );
 }
@@ -212,7 +274,7 @@ type Controls = {
   contrast: () => void;
   paused: boolean;
   togglePhotos: () => void;
-  logged: boolean;
+  logged: string;
   logout: () => void;
 };
 type Item = [string, string];
@@ -250,6 +312,10 @@ function navigation(t: T): Group[] {
             t("Pilot requirements", "Mahitaji ya majaribio"),
           ],
           ["/schools#apply", t("Join the pilot", "Jiunge na majaribio")],
+          [
+            "/register?as=school",
+            t("Register your school", "Sajili shule yako"),
+          ],
         ],
         [
           ["/partners", t("Partners & NGOs", "Washirika na mashirika")],
@@ -511,8 +577,8 @@ function Header({
                 </div>
               )}
             </div>
-            <CTA to={logged ? "/partner" : "/login"} icon={LogIn}>
-              {logged ? t("My portal", "Akaunti") : t("Partner login", "Ingia")}
+            <CTA to={logged || "/login"} icon={LogIn}>
+              {logged ? t("My portal", "Akaunti") : t("Sign in", "Ingia")}
             </CTA>
             <button
               ref={trigger}
@@ -605,7 +671,7 @@ function Footer() {
           </div>
           <div>
             <h3>{t("Partners", "Washirika")}</h3>
-            <Link to="/login">{t("Partner login", "Ingia")}</Link>
+            <Link to="/login">{t("Sign in", "Ingia")}</Link>
             <Link to="/register">{t("Register", "Jisajili")}</Link>
           </div>
         </div>

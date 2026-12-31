@@ -39,8 +39,9 @@ export async function api<T>(
     });
     if (res.status === 401 && token)
       window.dispatchEvent(new Event("sauti-session-expired"));
-    const data = await res.json().catch(() => null);
-    if (!res.ok || !data) throw new Failure(data?.code || "unavailable");
+    const data = await res.json().catch(() => undefined);
+    if (!res.ok || data === undefined)
+      throw new Failure(data?.code || "unavailable");
     return data;
   } finally {
     clearTimeout(timer);
@@ -53,6 +54,25 @@ export function errorText(e: unknown, t: T) {
       "Private preview. Live services are disconnected.",
       "Onyesho la faragha. Huduma za moja kwa moja hazijaunganishwa.",
     );
+  if (code === "invalid_pass" || code === "receipt_unknown")
+    return t(
+      "This code is invalid, expired or already used.",
+      "Msimbo si sahihi, umeisha muda au umetumika.",
+    );
+  if (code === "open_request")
+    return t(
+      "There is already an open request for this resource.",
+      "Tayari kuna ombi la rasilimali hii.",
+    );
+  if (code === "insufficient_stock")
+    return t("There is insufficient stock.", "Akiba haitoshi.");
+  if (code === "opening_already_recorded")
+    return t(
+      "Opening stock has already been recorded.",
+      "Akiba ya mwanzo tayari ilirekodiwa.",
+    );
+  if (code === "action_required")
+    return t("Select a completed action.", "Chagua hatua iliyokamilika.");
   if (code === "retry_later")
     return t(
       "Too many attempts. Please wait before trying again.",
@@ -62,6 +82,11 @@ export function errorText(e: unknown, t: T) {
     return t(
       "Check the information you entered.",
       "Hakiki taarifa ulizoandika.",
+    );
+  if (code === "assignment_required" || code === "school_not_verified")
+    return t(
+      "School or organization access has not been verified. Contact Sauti.",
+      "Ruhusa ya shule au taasisi haijathibitishwa. Wasiliana na Sauti.",
     );
   if (code === "partner_required")
     return t(
@@ -78,8 +103,16 @@ export function errorText(e: unknown, t: T) {
       "This invitation is unavailable. Contact Sauti for a new invitation.",
       "Mwaliko hautumiki. Wasiliana na Sauti upate mwingine.",
     );
-  if (code === "overallocated" || code === "invalid_eta") return t("The amount or date is no longer available. Refresh the page and check the current need.", "Kiasi au tarehe haipatikani. Sasisha ukurasa na kagua hitaji la sasa.");
-  if (code === "partner_organization_required") return t("Sauti must verify your institutional access before you can pledge.", "Sauti lazima ithibitishe ufikiaji wa taasisi kabla ya kuahidi msaada.");
+  if (code === "overallocated" || code === "invalid_eta")
+    return t(
+      "The amount or date is no longer available. Refresh the page and check the current need.",
+      "Kiasi au tarehe haipatikani. Sasisha ukurasa na kagua hitaji la sasa.",
+    );
+  if (code === "partner_organization_required")
+    return t(
+      "Sauti must verify your institutional access before you can pledge.",
+      "Sauti lazima ithibitishe ufikiaji wa taasisi kabla ya kuahidi msaada.",
+    );
   if (code === "visit_unavailable")
     return t(
       "This event is no longer available.",

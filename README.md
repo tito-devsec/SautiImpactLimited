@@ -6,6 +6,8 @@
 
 Sauti Impact Limited is designed for **boys and girls aged 6–19 in Tanzania**, with focused support for girls facing menstrual health and gender-related barriers. Ages 6–9 participate through teachers and guardians; ages 10–19 through authorized school access. Schools identify institutional needs, verify them, and invite partners to commit the right resources at the right time. NGOs, companies, government and education stakeholders can coordinate support using scoped, current institutional data, without seeing children’s private records.
 
+[Start Sauti, register a school or partner, and issue learner access](document/dashboard-access.md)
+
 ### Core programmes
 
 - **Haki Yangu — Know your rights:** reviewed bilingual, age-filtered education and a retrieval-grounded rights navigator.
@@ -27,7 +29,7 @@ See the [inclusive programme architecture and model validation plan](document/in
 | Start here | Contents |
 |---|---|
 | [Backend](backend/README.md) | Python 3.12, FastAPI, PostgreSQL, local setup and tests |
-| [Frontend](frontend/README.md) | React public site, verified partner portal, events client and offline library |
+| [Frontend](frontend/README.md) | React public site, partner, school, student and guardian dashboards, events client and offline library |
 | [Website checks](document/public-website.md) | Pages, permissions, API connections and manual acceptance tests |
 | [API contract](document/openapi.json) | OpenAPI 3.1 schema for every implemented operation |
 | [API guide](document/api.md) · [Endpoint index](document/endpoints.md) | Permissions, examples, retries and frontend flows |
