@@ -50,8 +50,10 @@ def test_school_registration_activation_and_scope(c, school, org):
     assert c.post(confirm, json=dict(token=new_token, otp=otp.now())).status_code == 404
     assert c.post(url, headers=admin, json=staff).status_code == 409
     login = c.post(
-        BASE + "/auth/login", json=dict(username=staff["username"], password=pw, otp=otp.now())
+        BASE + "/auth/workspace-login",
+        json=dict(username=staff["username"], password=pw, otp=otp.now()),
     )
+    assert login.json()["workspace"] == "school"
     h = {"Authorization": "Bearer " + login.json()["access_token"]}
     roles = c.get(BASE + "/organizations", headers=h).json()
     assert len(roles) == 1 and roles[0]["id"] == school["id"] and roles[0]["role"] == "teacher"

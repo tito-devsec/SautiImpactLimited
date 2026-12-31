@@ -29,7 +29,7 @@ See the [inclusive programme architecture and model validation plan](document/in
 | Start here | Contents |
 |---|---|
 | [Backend](backend/README.md) | Python 3.12, FastAPI, PostgreSQL, local setup and tests |
-| [Frontend](frontend/README.md) | React public site, partner, school, student and guardian dashboards, events client and offline library |
+| [Frontend](frontend/README.md) | React public site, adult dashboards and account-free learner activities, events client and offline library |
 | [Website checks](document/public-website.md) | Pages, permissions, API connections and manual acceptance tests |
 | [API contract](document/openapi.json) | OpenAPI 3.1 schema for every implemented operation |
 | [API guide](document/api.md) · [Endpoint index](document/endpoints.md) | Permissions, examples, retries and frontend flows |

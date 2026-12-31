@@ -1,6 +1,6 @@
-import { DashboardFrame, type Destination } from "./dashboard";
+import { Overview, DashboardFrame, type Destination } from "./dashboard";
 import {
-  AccountLinks,
+  guardianName,
   signIn,
   type Session,
   type PartnerSession,
@@ -383,7 +383,7 @@ export function Register() {
     account = new URLSearchParams(useLocation().search).get("as"),
     school = account === "school";
   if (account === "student" || account === "guardian")
-    return <Navigate replace to="/login?as=student" />;
+    return <Navigate replace to="/login" />;
   const kind = school ? "school" : "partner";
   return (
     <>
@@ -399,7 +399,11 @@ export function Register() {
         )}
       />
       <div className="wrap section narrow">
-        <AccountLinks selected={kind} register />
+        <Link to={school ? "/register" : "/register?as=school"}>
+          {school
+            ? t("Register an organization instead", "Sajili taasisi nyingine")
+            : t("Register a school", "Sajili shule")}
+        </Link>
         {school && (
           <p>
             {t(
@@ -423,7 +427,7 @@ export function Register() {
           key={kind}
           type={school ? "pilot-applications" : "partner-applications"}
         />
-        <Link to={"/login?as=" + kind}>
+        <Link to="/login">
           {t("Already have an account? Sign in", "Una akaunti? Ingia")}
         </Link>
       </div>
@@ -435,9 +439,8 @@ export function Login({ login }: { login: (s: Session) => void }) {
     loc = useLocation(),
     params = new URLSearchParams(loc.search),
     activate = params.get("activate") === "1",
-    personal = !activate && params.get("as") === "student",
-    school = params.get("as") === "school",
-    kind = personal ? "student" : school ? "school" : "partner";
+    [username, change] = useState(""),
+    personal = !activate && guardianName(username);
   const [setup, set] = useState<{
       token: string;
       secret: string;
@@ -446,37 +449,30 @@ export function Login({ login }: { login: (s: Session) => void }) {
     [done, finish] = useState(false);
   return (
     <div className="wrap section narrow account-entry">
-      {!activate && <AccountLinks selected={kind} />}
       <h1>
         {activate
           ? t("Activate account", "Washa akaunti")
-          : personal
-            ? t("Student or guardian login", "Ingia kama mwanafunzi au mlezi")
-            : school
-              ? t("School login", "Ingia kama mfanyakazi wa shule")
-              : t("Partner login", "Ingia kama mshirika")}
+          : t("Sign in", "Ingia")}
       </h1>
       <p>
-        {personal
+        {activate
           ? t(
-              "Use the username and password issued by your school. For ages 6–9, a parent or guardian signs in. Ask your focal teacher for access or a reset.",
-              "Tumia jina na nenosiri ulilopewa shuleni. Kwa watoto wa miaka 6–9, mzazi au mlezi ndiye anayeingia. Omba akaunti au nenosiri jipya kwa mwalimu mlezi.",
+              "Use the invitation issued after verification.",
+              "Tumia mwaliko baada ya uhakiki.",
             )
-          : activate
-            ? t(
-                "Use the private invitation you received after verification.",
-                "Tumia mwaliko wako wa faragha uliopokea baada ya uhakiki.",
-              )
-            : school
-              ? t(
-                  "School heads, teachers, matrons and assigned welfare officers use their verified staff account.",
-                  "Wakuu wa shule, walimu, walezi na maafisa ustawi waliopangiwa hutumia akaunti zao zilizohakikiwa.",
-                )
-              : t(
-                  "For verified NGOs, government, companies, donors and community representatives.",
-                  "Kwa mashirika, serikali, kampuni, wafadhili na wawakilishi wa jamii waliohakikiwa.",
-                )}
+          : t(
+              "Schools and partners sign in after Sauti reviews and approves their registration. Your verified account opens the right dashboard.",
+              "Shule na wadau huingia baada ya Sauti kuhakiki na kukubali usajili. Akaunti yako itafungua huduma zako.",
+            )}
       </p>
+      {!activate && (
+        <p>
+          {t(
+            "Students use a private link from their matron. No student account is needed.",
+            "Wanafunzi hutumia kiungo cha faragha kutoka kwa mlezi wa shule. Hawahitaji akaunti.",
+          )}
+        </p>
+      )}
       {done && !activate && (
         <p role="status">
           {t(
@@ -486,7 +482,7 @@ export function Login({ login }: { login: (s: Session) => void }) {
         </p>
       )}
       <Form
-        key={kind + String(activate) + !!setup}
+        key={String(activate) + !!setup}
         icon={activate ? KeyRound : LogIn}
         label={activate ? t("Continue", "Endelea") : t("Log in", "Ingia")}
         submit={async (f) => {
@@ -510,10 +506,10 @@ export function Login({ login }: { login: (s: Session) => void }) {
             });
             set(null);
             finish(true);
-            window.location.hash = school ? "/login?as=school" : "/login";
+            window.location.hash = "/login";
             return;
           }
-          login(await signIn(f, personal));
+          login(await signIn(f));
         }}
       >
         {activate ? (
@@ -546,6 +542,7 @@ export function Login({ login }: { login: (s: Session) => void }) {
             <input
               required
               name="username"
+              onChange={(e) => change(e.target.value)}
               autoComplete="username"
               autoCapitalize="none"
               spellCheck={false}
@@ -591,31 +588,25 @@ export function Login({ login }: { login: (s: Session) => void }) {
           {t("Terms of Use", "Masharti ya Matumizi")}
         </Link>
       </p>
-      {!personal && (
-        <div className="actions">
-          <Link
-            onClick={() => set(null)}
-            to={
-              activate
-                ? school
-                  ? "/login?as=school"
-                  : "/login"
-                : school
-                  ? "/login?activate=1&as=school"
-                  : "/login?activate=1"
-            }
-          >
-            {activate
-              ? t("Log in", "Ingia")
-              : t("Activate invitation", "Tumia mwaliko")}
-          </Link>
-          <Link to={school ? "/register?as=school" : "/register"}>
-            {school
-              ? t("Register your school", "Sajili shule yako")
-              : t("Register as partner", "Jisajili kama mshirika")}
-          </Link>
-        </div>
-      )}
+      <div className="actions">
+        <Link
+          to={activate ? "/login" : "/login?activate=1"}
+          onClick={() => {
+            change("");
+            set(null);
+          }}
+        >
+          {activate
+            ? t("Sign in", "Ingia")
+            : t("Activate invitation", "Washa akaunti")}
+        </Link>
+        <Link to="/register">
+          {t("Register an organization", "Sajili taasisi")}
+        </Link>
+        <Link to="/register?as=school">
+          {t("Register a school", "Sajili shule")}
+        </Link>
+      </div>
     </div>
   );
 }
@@ -945,61 +936,25 @@ export function Portal({
             <Route
               index
               element={
-                <Block title={t("Welcome, ", "Karibu, ") + p.contact}>
-                  <p>
-                    {interests(t)[p.interest]} ·{" "}
-                    <Link to="/partner/profile">
-                      {t("Organization profile", "Taarifa za taasisi")}
-                    </Link>
-                  </p>
-                  <div className="workspace-metrics">
-                    <Load<S["Opportunity"][]>
-                      path="/partner/opportunities"
-                      token={token}
-                    >
-                      {(items) => (
-                        <Link to="/partner/needs">
-                          <strong>
-                            {items.length === 50 ? "50+" : items.length}
-                          </strong>
-                          {t("Shared needs", "Mahitaji mliyoshirikishwa")}
-                        </Link>
-                      )}
-                    </Load>
-                    <Load<S["Pledge"][]>
-                      path="/partner/commitments"
-                      token={token}
-                    >
-                      {(items) => (
-                        <Link to="/partner/needs">
-                          <strong>
-                            {
-                              items.filter(
-                                (p) => !p.cancelled && p.received < p.units,
-                              ).length
-                            }
-                          </strong>
-                          {t("Open pledges", "Ahadi zilizosalia")}
-                        </Link>
-                      )}
-                    </Load>
-                    <Load<S["RequestSummary"][]>
-                      path="/partner/requests"
-                      token={token}
-                    >
-                      {(items) => (
-                        <Link to="/partner/requests">
-                          <strong>
-                            {items.length === 50 ? "50+" : items.length}
-                          </strong>
-                          {t("Requests", "Maombi")}
-                        </Link>
-                      )}
-                    </Load>
-                  </div>
-                  <h3>
-                    {t("New partnership inquiry", "Ombi jipya la ushirikiano")}
-                  </h3>
+                <Overview
+                  token={token}
+                  links={links}
+                  name={p.contact}
+                  title={p.organization}
+                  description={interests(t)[p.interest]}
+                  root="/partner"
+                />
+              }
+            />
+            <Route
+              path="inquiry"
+              element={
+                <Block
+                  title={t(
+                    "New partnership inquiry",
+                    "Ombi jipya la ushirikiano",
+                  )}
+                >
                   <RequestForm type="requests" token={token} />
                 </Block>
               }

@@ -227,6 +227,7 @@ def consent(s: DB, user: User, school_id: UUID, learner_id: UUID, body: ConsentU
         )
     else:
         execute(s, "UPDATE learner_profile SET active=false WHERE id=:i", i=learner_id)
+        execute(s, "DELETE FROM participation_link WHERE learner=:i", i=learner_id)
         execute(s, "UPDATE portal_account SET active=false WHERE learner_id=:i", i=learner_id)
         execute(
             s,

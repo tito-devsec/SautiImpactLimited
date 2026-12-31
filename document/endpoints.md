@@ -73,6 +73,7 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | GET | `/api/v1/organizations/{org_id}/voice` | – | 200 Item[] | Staff |
 | PUT | `/api/v1/organizations/{org_id}/voice/{item_id}` | Status | 200 Status | Staff |
 | GET | `/api/v1/organizations/{org_id}/voice/trends` | – | 200 TrendAnalysis | Staff |
+| POST | `/api/v1/auth/workspace-login` | Login or PortalCredentials | 200 WorkspaceToken | Public |
 | POST | `/api/v1/organizations/{org_id}/polls` | PollInput | 201 ID | Staff |
 | GET | `/api/v1/organizations/{org_id}/polls` | – | 200 Poll[] | Staff |
 | POST | `/api/v1/organizations/{org_id}/polls/{poll_id}/approve` | – | 200 OK | Staff |
@@ -81,6 +82,11 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | POST | `/api/v1/voice/polls/{poll_id}/ticket` | – | 201 AccessCode | Staff |
 | POST | `/api/v1/voice/ballot` | Ballot | 200 OK | Public |
 | GET | `/api/v1/organizations/{org_id}/polls/{poll_id}/results` | – | 200 PollResult[] | Staff |
+| POST | `/api/v1/organizations/{org_id}/participants` | LearnerInput | 201 Learner | Staff |
+| GET | `/api/v1/organizations/{org_id}/participation-polls` | – | 200 Poll[] | Staff |
+| POST | `/api/v1/organizations/{org_id}/participation-links` | LinkInput | 201 Grant | Staff |
+| POST | `/api/v1/participation/inspect` | Ticket | 200 ActivityInfo | Public |
+| POST | `/api/v1/participation/submit` | Answer | 200 OK | Public |
 | POST | `/api/v1/lessons` | Lesson | 201 ID | Staff |
 | GET | `/api/v1/lessons/pending` | – | 200 Card[] | Staff |
 | PUT | `/api/v1/lessons/{lesson_id}/approval` | approved | 200 OK | Staff |

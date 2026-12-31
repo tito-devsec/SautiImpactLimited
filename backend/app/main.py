@@ -33,6 +33,7 @@ from .modules import (
     onboarding,
     organizations,
     outreach,
+    participation,
     partners,
     polls,
     safety,
@@ -40,6 +41,7 @@ from .modules import (
     sms,
     sync,
     voice,
+    workspaces,
 )
 
 
@@ -181,7 +183,9 @@ app.include_router(forecast.router)
 app.include_router(partners.router)
 app.include_router(outreach.router)
 app.include_router(voice.router)
+app.include_router(workspaces.router)
 app.include_router(polls.router)
+app.include_router(participation.router)
 app.include_router(lessons.router)
 app.include_router(education.router)
 app.include_router(sms.router)
@@ -258,6 +262,7 @@ class PublicThrottle:
 
     paths = {
         "/api/v1/auth/login",
+        "/api/v1/auth/workspace-login",
         "/api/v1/public/contact",
         "/api/v1/public/pilot-applications",
         "/api/v1/public/partnership-inquiries",
@@ -270,6 +275,8 @@ class PublicThrottle:
         "/api/v1/voice",
         "/api/v1/voice/ballot",
         "/api/v1/voice/status",
+        "/api/v1/participation/inspect",
+        "/api/v1/participation/submit",
         "/api/v1/rights/search",
         "/api/v1/messaging/nextsms/callback",
         "/api/v1/messaging/inbound/opt-out",
