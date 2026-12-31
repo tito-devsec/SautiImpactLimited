@@ -75,6 +75,8 @@ jobs:
           bash ops/backup.sh
           export CONFIRM_ISOLATED_RESTORE=yes
           bash ops/restore-drill.sh "$(find "$BACKUP_DIR" -name '*.pgdump.gpg' -print -quit)" sauti_restore_ci
-          docker compose exec -T db psql -U postgres -d sauti_restore_ci -tAc "SELECT version_num FROM alembic_version" | grep -Fx 018
+          expected_revision="$(python -m alembic heads | awk '{print $1}')"
+          test -n "$expected_revision"
+          docker compose exec -T db psql -U postgres -d sauti_restore_ci -tAc "SELECT version_num FROM alembic_version" | grep -Fx "$expected_revision"
           docker compose exec -T db dropdb -U postgres sauti_restore_ci
           rm -rf "$GNUPGHOME" "$BACKUP_DIR"
