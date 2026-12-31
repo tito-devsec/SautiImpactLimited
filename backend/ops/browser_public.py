@@ -34,6 +34,12 @@ with sync_playwright() as pw:
     expect(desktop.locator(".partner-showcase")).to_contain_text("Our trusted partners")
     expect(desktop.locator(".partner-showcase")).to_contain_text("Illustrative partner slots")
     expect(desktop.locator(".partner-set")).to_have_count(2)
+    desktop.set_viewport_size({"width": 2560, "height": 1080})
+    assert (
+        desktop.locator(".partner-set").first.bounding_box()["width"] + 1
+        >= desktop.locator(".partner-marquee").bounding_box()["width"]
+    )
+    desktop.set_viewport_size({"width": 1440, "height": 900})
     desktop.locator(".partner-motion").click()
     expect(desktop.locator(".partner-marquee")).to_have_attribute("data-paused", "true")
     desktop.locator(".partner-motion").click()
