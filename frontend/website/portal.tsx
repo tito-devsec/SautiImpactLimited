@@ -8,7 +8,18 @@ import {
 import { useRef, useState, type ReactNode, type FormEvent } from "react";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import {
+  Accessibility,
+  BookOpenCheck,
+  Bus,
   CheckCircle,
+  Droplets,
+  GraduationCap,
+  HandHeart,
+  RefreshCw,
+  School,
+  ShowerHead,
+  Speech,
+  Wrench,
   Download,
   KeyRound,
   LogIn,
@@ -739,7 +750,7 @@ function OfferForm({
     key = useRef<{ body: string; id: string } | undefined>(undefined);
   return (
     <Form
-      label={t("Pledge support", "Ahidi msaada")}
+      label={t("Confirm pledge", "Thibitisha ahadi")}
       submit={async (f) => {
         const body = { units: Number(f.units), eta: f.eta };
         if (
@@ -780,12 +791,108 @@ function OfferForm({
     </Form>
   );
 }
+const needIcons = {
+  pads: Droplets,
+  workshop: BookOpenCheck,
+  interpreters: Speech,
+  wheelchair_repair: Wrench,
+  accessible_toilet: Accessibility,
+  transport: Bus,
+  braille_materials: BookOpen,
+  learning_kits: Package,
+  hygiene_kits: ShowerHead,
+  retention_support: GraduationCap,
+} satisfies Record<S["Opportunity"]["kind"], typeof Package>;
+
+function NeedCard({
+  need,
+  token,
+  onDone,
+}: {
+  need: S["Opportunity"];
+  token: string;
+  onDone: () => void;
+}) {
+  const t = useText(),
+    Icon = needIcons[need.kind],
+    title = resourceLabels(t)[need.kind];
+  const delivered = need.delivered >= need.units;
+  const due = new Intl.DateTimeFormat(t("en-GB", "sw-TZ"), {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  }).format(new Date(need.due));
+  return (
+    <article className="need-card" aria-labelledby={"need-" + need.id}>
+      <div className="need-top">
+        <span className="need-symbol">
+          <Icon aria-hidden="true" />
+        </span>
+        <div>
+          {t("Needed by", "Inahitajika kufikia")}
+          <time dateTime={need.due}>{due}</time>
+        </div>
+      </div>
+      <h3 id={"need-" + need.id}>{title}</h3>
+      <p className="need-place">
+        <School aria-hidden="true" size={18} />
+        <span>
+          <strong>{need.school_name}</strong> · {need.district}
+          {need.community_name ? " · " + need.community_name : ""}
+        </span>
+      </p>
+      <div className="need-progress">
+        <dl>
+          <div>
+            <dt>{t("Required", "Inahitajika")}</dt>
+            <dd>{need.units}</dd>
+          </div>
+          <div>
+            <dt>{t("Unallocated", "Bado wazi")}</dt>
+            <dd>{need.remaining}</dd>
+          </div>
+          <div>
+            <dt>{t("Delivered", "Imepokelewa")}</dt>
+            <dd>{need.delivered}</dd>
+          </div>
+        </dl>
+        <div className="need-meter" aria-hidden="true">
+          <span style={{ width: (100 * need.delivered) / need.units + "%" }} />
+          <span
+            style={{
+              width:
+                (100 *
+                  Math.max(0, need.units - need.remaining - need.delivered)) /
+                  need.units +
+                "%",
+            }}
+          />
+        </div>
+      </div>
+      {need.remaining > 0 ? (
+        <details>
+          <summary>
+            <HandHeart aria-hidden="true" size={19} />
+            {t("Pledge support", "Ahidi msaada")}
+            <span className="need-toggle" aria-hidden="true" />
+          </summary>
+          <OfferForm need={need} token={token} onDone={onDone} />
+        </details>
+      ) : (
+        <div className="need-covered">
+          <CheckCircle size={19} aria-hidden="true" />
+          {delivered
+            ? t("Fully delivered", "Yote yamepokelewa")
+            : t("Fully pledged", "Yote yameahidiwa")}
+        </div>
+      )}
+    </article>
+  );
+}
 function Needs({ token }: { token: string }) {
   const t = useText(),
     [offset, setOffset] = useState(0),
     [revision, refresh] = useState(0),
     [submitted, setSubmitted] = useState(false);
-  const labels = resourceLabels(t);
   return (
     <Block
       title={t(
@@ -795,11 +902,15 @@ function Needs({ token }: { token: string }) {
     >
       <p>
         {t(
-          "Only school-approved institutional needs shared with your verified organization appear here. Quantities are current when loaded; a pledge reserves resources against the remaining need. Children’s identities and private requests are never shared.",
-          "Mahitaji ya taasisi yaliyoidhinishwa na shule na kushirikishwa na taasisi yako pekee huonekana hapa. Kiasi ni cha wakati data ilipopakiwa. Ahadi hupunguza hitaji lililobaki. Utambulisho na maombi binafsi ya watoto hayashirikishwi.",
+          "Schools share approved needs with your organization. A pledge reserves the quantity you offer. Children’s names and private requests stay confidential.",
+          "Shule hushiriki mahitaji yaliyoidhinishwa na taasisi yako. Ukiahidi msaada, kiasi hicho kinatengwa. Majina na maombi binafsi ya watoto hubaki siri.",
         )}
       </p>
-      <button className="plain" onClick={() => refresh((x) => x + 1)}>
+      <button
+        className="plain refresh-needs"
+        onClick={() => refresh((x) => x + 1)}
+      >
+        <RefreshCw size={17} aria-hidden="true" />{" "}
         {t("Refresh needs", "Sasisha mahitaji")}
       </button>
       {submitted && (
@@ -825,33 +936,21 @@ function Needs({ token }: { token: string }) {
                 )}
               </p>
             )}
-            {items.map((n) => (
-              <article key={n.id} className="paper">
-                <h3>{labels[n.kind]}</h3>
-                <p>
-                  <strong>{n.school_name}</strong> · {n.district}
-                  {n.community_name ? " · " + n.community_name : ""}
-                </p>
-                <p>
-                  {t("Required", "Kinachohitajika")}: {n.units} ·{" "}
-                  {t("Unallocated", "Bado hakijaahidiwa")}: {n.remaining} ·{" "}
-                  {t("Delivered", "Kilichopokelewa")}: {n.delivered}
-                </p>
-                <p>
-                  {t("Needed by", "Kinahitajika kufikia")}: {n.due}
-                </p>
-                {n.remaining > 0 && (
-                  <OfferForm
-                    token={token}
+            {items.length > 0 && (
+              <div className="needs-grid">
+                {items.map((n) => (
+                  <NeedCard
+                    key={n.id}
                     need={n}
+                    token={token}
                     onDone={() => {
                       setSubmitted(true);
                       refresh((x) => x + 1);
                     }}
                   />
-                )}
-              </article>
-            ))}
+                ))}
+              </div>
+            )}
             <Pager offset={offset} set={setOffset} count={items.length} />
           </>
         )}
@@ -864,22 +963,33 @@ function Needs({ token }: { token: string }) {
       >
         {(items) =>
           items.length ? (
-            items.map((p) => (
-              <article className="paper" key={p.id}>
-                <p>
-                  {t("Promised", "Kilichoahidiwa")}: {p.units} ·{" "}
-                  {t("Received", "Kilichopokelewa")}: {p.received} ·{" "}
-                  {t("Delivery date", "Tarehe")}: {p.eta}
-                </p>
-                <small>
-                  {p.cancelled
-                    ? t("Cancelled", "Imefutwa")
-                    : p.received === p.units
-                      ? t("Delivered", "Imepokelewa")
-                      : t("Awaiting delivery", "Inasubiri upokeaji")}
-                </small>
-              </article>
-            ))
+            <div className="needs-grid">
+              {items.map((p) => (
+                <article className="need-card commitment-card" key={p.id}>
+                  <strong>
+                    {p.cancelled
+                      ? t("Cancelled", "Imefutwa")
+                      : p.received === p.units
+                        ? t("Delivered", "Imepokelewa")
+                        : t("Awaiting delivery", "Inasubiri upokeaji")}
+                  </strong>
+                  <div>
+                    {t("Delivery date", "Tarehe ya kuwasilisha")} ·{" "}
+                    <time dateTime={p.eta}>{p.eta}</time>
+                  </div>
+                  <dl>
+                    <div>
+                      <dt>{t("Promised", "Ahadi")}</dt>
+                      <dd>{p.units}</dd>
+                    </div>
+                    <div>
+                      <dt>{t("Received", "Imepokelewa")}</dt>
+                      <dd>{p.received}</dd>
+                    </div>
+                  </dl>
+                </article>
+              ))}
+            </div>
           ) : (
             <p>{t("No commitments yet.", "Hakuna ahadi bado.")}</p>
           )

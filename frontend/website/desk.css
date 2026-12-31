@@ -853,3 +853,188 @@
     padding: 1rem;
   }
 }
+
+/* The grid follows the workspace width as the navigation rail opens. */
+.desk .needs-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(18rem, 30%)), 1fr)
+  );
+  gap: var(--gap);
+  margin: 1rem 0 2rem;
+  align-items: start;
+}
+.desk .need-card {
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 1.55rem;
+  padding: clamp(1rem, 1.6vw, 1.55rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.need-top,
+.need-symbol,
+.need-place,
+.need-covered,
+.desk .need-card summary {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.need-top {
+  justify-content: space-between;
+  text-align: right;
+  font-size: 0.875rem;
+  color: var(--slate);
+}
+.need-top time {
+  display: block;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.need-symbol {
+  background: #e3ecfc;
+  color: #345385;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  justify-content: center;
+  font-size: 1.22rem;
+  flex-shrink: 0;
+}
+.desk .need-card h3 {
+  color: var(--ink);
+  margin: 1.15rem 0 0;
+  font: 700 1.22rem/1.22 var(--head);
+  min-height: 2.44em;
+  text-wrap: balance;
+}
+.desk .need-card .need-place {
+  font-size: 0.9375rem;
+  color: var(--slate);
+  margin: 0.5rem 0 1.25rem;
+}
+.need-card dl {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.35rem;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.need-card dl div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.need-card dt {
+  font-size: 0.875rem;
+  color: var(--slate);
+}
+.need-card dd {
+  font-size: 1.55rem;
+  line-height: 1.3;
+  margin: 0;
+  font-weight: 700;
+}
+.need-progress dl div:nth-child(2) dd {
+  color: var(--blue);
+}
+.need-meter {
+  background: var(--soft);
+  display: flex;
+  border-radius: 0.5rem;
+  height: 0.46rem;
+  overflow: hidden;
+  margin: 0.85rem 0 1.4rem;
+}
+.need-meter span:first-child {
+  background: var(--blue);
+}
+.need-meter span:last-child {
+  background: var(--accent);
+}
+.desk .need-card details {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.desk .need-card summary,
+.need-covered {
+  justify-content: center;
+  padding: 0.65rem 0.8rem;
+  font-size: 1rem;
+  font-weight: 650;
+  min-height: 46px;
+  border-radius: 2rem;
+  list-style: none;
+}
+.desk .need-card summary::-webkit-details-marker {
+  display: none;
+}
+.desk .need-card summary {
+  background: var(--rail);
+  color: white;
+}
+.desk .need-card summary:is(:hover, :focus-visible) {
+  background: #405b87;
+}
+.need-toggle:before {
+  content: "+";
+  font-size: 1.25rem;
+  line-height: 1;
+}
+details[open] .need-toggle:before {
+  content: "−";
+}
+.need-covered {
+  background: #e0efe7;
+  color: #21583d;
+}
+.desk .need-card form {
+  margin-top: 1rem;
+  gap: 1rem;
+}
+.desk .need-card .btn {
+  width: 100%;
+}
+.desk .need-card fieldset {
+  gap: 0.75rem;
+}
+.desk .need-card input {
+  width: 100%;
+  max-width: 100%;
+}
+.desk .commitment-card {
+  gap: 0.5rem;
+}
+.commitment-card dl {
+  margin-top: 0.6rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.6rem;
+}
+.contrast .desk .need-card :is(summary, .need-covered, .need-symbol) {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid;
+}
+@media (max-width: 480px) {
+  .desk .need-card h3 {
+    min-height: 0;
+  }
+  .desk .need-card dl {
+    grid-auto-flow: row;
+    gap: 0.45rem;
+  }
+  .desk .need-card dl div {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .desk .need-card dd {
+    font-size: 1.125rem;
+  }
+}
