@@ -1,0 +1,10 @@
+api.sautiimpact.org, api.sautiimpact.co.tz {
+    import sauti_backend
+    handle {
+        respond 404
+    }
+}
+
+www.sautiimpact.org, sautiimpact.co.tz, www.sautiimpact.co.tz {
+    redir https://sautiimpact.org{uri} 308
+}

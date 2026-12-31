@@ -6,6 +6,8 @@ The Compose configuration is a deployable template, not a running service. Use a
 
 Use backend/compose.production.yaml and backend/ops/deployment.env.example. Caddy provisions HTTPS for a domain that the operator owns and points at the server. The API and PostgreSQL are not published on the host. The API has no external network connection; only the workers have outbound access. Uvicorn trusts forwarding headers only from the configured Caddy address. Configure upstream host firewall, egress rules, storage encryption, OS updates and resource budgets. Caddy accepts at most 7 MB, while the API permits 128 KiB except authenticated media uploads. Production disables documentation routes.
 
+See [production domains](domains.md) for all DNS records, API hosts and redirects. Set SAUTI_DOMAIN to the staging hostname when copying the example for staging. The optional [identity and code delivery overrides](dashboard-access.md#verify-an-adult-identity) also enable API egress.
+
 ### Secrets
 
 Provide actual secrets outside the repository in SECRET_DIR (or mount that material using a managed secrets service). Files have these exact names:

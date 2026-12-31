@@ -57,6 +57,7 @@ services:
       migrate: {condition: service_completed_successfully}
     environment:
       <<: *runtime
+      SAUTI_DOMAIN: ${SAUTI_DOMAIN:?set approved TLS domain}
       RIGHTS_MODEL_PATH: ${RIGHTS_MODEL_PATH:-}
       RIGHTS_MODEL_SHA256: ${RIGHTS_MODEL_SHA256:-}
       RIGHTS_SIMILARITY_THRESHOLD: ${RIGHTS_SIMILARITY_THRESHOLD:-0.85}
@@ -145,6 +146,7 @@ services:
     ports: ["80:80","443:443","443:443/udp"]
     volumes:
       - ./ops/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./ops/domains:/etc/caddy/domains:ro
       - ../frontend/public:/srv:ro
       - caddy_data:/data
       - caddy_config:/config

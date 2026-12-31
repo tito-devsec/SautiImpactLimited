@@ -1,14 +1,14 @@
 {
     email {$ACME_EMAIL}
 }
-{$SAUTI_DOMAIN} {
+(sauti_backend) {
     header {
         Strict-Transport-Security "max-age=31536000"
         X-Content-Type-Options nosniff
         Referrer-Policy no-referrer
         X-Frame-Options DENY
         Permissions-Policy "camera=(), microphone=(), geolocation=()"
-        Content-Security-Policy "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self' https://accounts.google.com/gsi/; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+        Content-Security-Policy "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self' https://api.{$SAUTI_DOMAIN} https://accounts.google.com/gsi/; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"
         -Server
     }
     @backend path /api/* /health /ready /media/*
@@ -23,6 +23,10 @@
             }
         }
     }
+}
+
+{$SAUTI_DOMAIN} {
+    import sauti_backend
     @web path / /index.html /web-assets/*
     handle @web {
         root * /srv/site
@@ -33,3 +37,6 @@
         file_server
     }
 }
+
+# Only the matching deployment loads additional hostnames.
+import domains/{$SAUTI_DOMAIN}/*.caddy
