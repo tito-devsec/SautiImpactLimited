@@ -1,6 +1,7 @@
+import { StaffHome } from "./staff-home";
 import { Inbox } from "./inbox";
 import { ShareLinks } from "./participation";
-import { Link, Navigate, Route, Routes } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import {
   Bell,
   BookOpen,
@@ -35,6 +36,7 @@ export default function MemberDashboard(props: Props) {
 function Member({ session, logout, lang, ctx }: Props & { ctx: S["Context"] }) {
   const t = useText(),
     root = rolePath(session),
+    requested = new URLSearchParams(useLocation().search).get("org"),
     { token, organizations } = session;
   const student = ctx.role === "student",
     guardian = ctx.role === "guardian";
@@ -59,6 +61,7 @@ function Member({ session, logout, lang, ctx }: Props & { ctx: S["Context"] }) {
   ];
   const add = (path: string, label: string, icon: Destination["icon"]) =>
     links.push({ path, label, icon });
+  const assignedMatrons = schools.filter((o) => o.role === "matron");
   const matrons = schools.filter(
     (o) =>
       o.role === "matron" &&
@@ -109,30 +112,42 @@ function Member({ session, logout, lang, ctx }: Props & { ctx: S["Context"] }) {
           ]),
         ].join(" · ");
   return (
-    <DashboardFrame token={token} {...{ root, links, title, subtitle, logout }}>
+    <DashboardFrame
+      token={token}
+      {...{ root, links, subtitle, logout }}
+      title={
+        assignedMatrons.length ? t("School matron", "Mlezi wa shule") : title
+      }
+    >
       <Routes>
         <Route
           index
           element={
-            <Overview
-              token={token}
-              root={root}
-              title={subtitle || title}
-              description={title}
-              links={links}
-              name={
-                matrons.length
-                  ? t("Matron", "Mlezi")
-                  : guardian
+            assignedMatrons.length || session.kind === "coordinator" ? (
+              <StaffHome
+                token={token}
+                root={root}
+                orgs={assignedMatrons.length ? assignedMatrons : coordinators}
+                focalMatrons={matrons}
+                links={links}
+              />
+            ) : (
+              <Overview
+                token={token}
+                root={root}
+                title={subtitle || title}
+                description={title}
+                links={links}
+                name={
+                  guardian
                     ? t("Guardian", "Mzazi")
-                    : session.kind === "coordinator"
-                      ? t("Coordinator", "Mratibu")
-                      : schools.length
-                        ? schools[0].name
-                        : t("Welfare officer", "Afisa ustawi")
-              }
-              org={schools[0] || coordinators[0]}
-            />
+                    : schools.length
+                      ? schools[0].name
+                      : t("Welfare officer", "Afisa ustawi")
+                }
+                org={schools[0] || coordinators[0]}
+              />
+            )
           }
         />
         {links.slice(1).map(({ path }) => (
@@ -156,7 +171,8 @@ function Member({ session, logout, lang, ctx }: Props & { ctx: S["Context"] }) {
                 />
               ) : (
                 <Dashboard
-                  key={path}
+                  key={path + (requested || "")}
+                  preferredOrg={requested}
                   initial={path}
                   mode={isPersonal(session) ? "portal" : "staff"}
                   token={token}

@@ -273,11 +273,16 @@ function RightsSearch({api,school,age,teacher,t,lang}:{api:Api,school:string,age
   {!!error&&<p role="alert">{message(error,t)}</p>}{results&&(!results.length?<p>{t("No matching reviewed information. Ask a trusted teacher.","Hakuna taarifa iliyohakikiwa inayolingana. Muulize mwalimu unayemwamini.")}</p>:results.map(r=><article key={r.id}><h3>{t(r.title_en,r.title_sw)}</h3><p>{t(r.body_en,r.body_sw)}</p><Speak text={t(r.body_en,r.body_sw)} t={t} lang={lang}/><a href={r.source} rel="noopener noreferrer" target="_blank">{r.reference}</a></article>))}
   </section>
 }
-export function Dashboard({token,mode,t,lang,onLogout,initial}:{initial?:string,token:string,mode:"staff"|"portal",t:T,lang:Lang,onLogout:()=>void}){
+export function Dashboard({token,mode,t,lang,onLogout,initial,preferredOrg}:{preferredOrg?:string|null,initial?:string,token:string,mode:"staff"|"portal",t:T,lang:Lang,onLogout:()=>void}){
   const [api]=useState<Api>(()=><R,>(path:string,method?:string,data?:unknown)=>request<R>(path,token,method,data));
   const [refresh,setRefresh]=useState(0),[screen,setScreen]=useState(initial||"events"),[detail,setDetail]=useState<string|null>(null),[edit,setEdit]=useState<Event|null>(null);
   const reload=()=>setRefresh(v=>v+1),context=useData<Context>(api,"/events/context",refresh);
-  const ctx=context.data;
+  // A dashboard shortcut may prioritize an existing assignment, never add one.
+  const matches=(s:Context["schools"][number])=>s.id===preferredOrg||s.organizer===preferredOrg;
+  const ctx=context.data && preferredOrg ? {
+    ...context.data,
+    schools:[...context.data.schools].sort((a,b)=>Number(matches(b))-Number(matches(a))),
+  } : context.data;
   const list=useData<Event[]>(api,ctx&&ctx.role!=="guardian"&&screen==="events"?"/events":null,refresh),mine=useData<RSVP[]>(api,ctx?.role==="student"&&screen==="my"?"/events/my":null,refresh);
   const nav=(v:string)=>{setScreen(v);setDetail(null);setEdit(null);};
   return <>{!initial&&<div className="toolbar"><nav aria-label={t("Event navigation","Urambazaji wa matukio")}>

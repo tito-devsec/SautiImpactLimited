@@ -1,3 +1,4 @@
+import { useLocation } from "react-router-dom";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { api, Load, errorText, useText, type S } from "./shared";
 import { resourceLabels } from "./portal";
@@ -17,7 +18,8 @@ export function OrganizationPicker({
   children: (org: Organization) => ReactNode;
 }) {
   const t = useText(),
-    [selected, select] = useState(orgs[0]?.id);
+    requested = new URLSearchParams(useLocation().search).get("org"),
+    [selected, select] = useState(requested || orgs[0]?.id);
   const org = orgs.find((o) => o.id === selected) || orgs[0];
   if (!org)
     return (

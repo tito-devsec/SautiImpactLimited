@@ -48,6 +48,7 @@ import "./dashboard.css";
 import "./desk.css";
 import "./inbox.css";
 import "./entry.css";
+import "./role-home.css";
 const MemberDashboard = lazy(() => import("./member"));
 function useSetting(key: string) {
   const [value, set] = useState(() => {

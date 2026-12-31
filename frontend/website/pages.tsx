@@ -408,19 +408,20 @@ export function date(v: string, t: T) {
     }).format(new Date(v)) + " EAT"
   );
 }
+export const featureNames = (t: T) => ({
+  sign_language_interpreter: t("Sign language", "Lugha ya alama"),
+  wheelchair_accessible: t(
+    "Wheelchair access",
+    "Njia ya kiti cha magurudumu",
+  ),
+  braille_materials: t("Braille", "Nukta nundu"),
+  audio_description: t("Audio description", "Maelezo ya sauti"),
+  accessible_toilet: t("Accessible toilet", "Choo rafiki"),
+  transport: t("Transport", "Usafiri"),
+});
 function Features({ event }: { event: S["PublicVisit"] }) {
   const t = useText(),
-    names = {
-      sign_language_interpreter: t("Sign language", "Lugha ya alama"),
-      wheelchair_accessible: t(
-        "Wheelchair access",
-        "Njia ya kiti cha magurudumu",
-      ),
-      braille_materials: t("Braille", "Nukta nundu"),
-      audio_description: t("Audio description", "Maelezo ya sauti"),
-      accessible_toilet: t("Accessible toilet", "Choo rafiki"),
-      transport: t("Transport", "Usafiri"),
-    };
+    names = featureNames(t);
   return (
     <ul>
       {Object.entries(names).map(([k, name]) => (
