@@ -17,6 +17,11 @@ export async function signIn(fields: Record<string, string>): Promise<Session> {
     "",
     fields,
   );
+  return openWorkspace(auth);
+}
+export async function openWorkspace(
+  auth: S["WorkspaceToken"],
+): Promise<Session> {
   const { access_token: token, expires_at: expires, workspace: kind } = auth;
   try {
     if (kind === "partner")

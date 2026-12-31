@@ -49,6 +49,16 @@ export async function api<T>(
 }
 export function errorText(e: unknown, t: T) {
   const code = e instanceof Failure ? e.message : "";
+  if (code === "google_unavailable")
+    return t(
+      "Google sign-in is unavailable. Choose another method.",
+      "Kuingia kwa Google hakupatikani. Chagua njia nyingine.",
+    );
+  if (code === "delivery_unavailable" || code === "identity_unavailable")
+    return t(
+      "Verification is unavailable. Use another method or try later.",
+      "Uthibitishaji haupatikani. Tumia njia nyingine au jaribu baadaye.",
+    );
   if (code === "poll_unavailable")
     return t(
       "This poll is closed or a vote has already been issued.",
