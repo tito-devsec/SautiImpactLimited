@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy.exc import IntegrityError, OperationalError
@@ -58,6 +59,12 @@ class Health(BaseModel):
 app = FastAPI(
     title="Sauti Impact",
     version="0.3.0",
+    # Keep interactive development docs pointed at their local server by default.
+    servers=[
+        {"url": "/", "description": "Same origin (local development or website proxy)"},
+        {"url": "https://api.sautiimpact.org", "description": "Primary production API"},
+        {"url": "https://api.sautiimpact.co.tz", "description": "Tanzania production API"},
+    ],
     docs_url=None if os.getenv("ENVIRONMENT") == "production" else "/docs",
     redoc_url=None if os.getenv("ENVIRONMENT") == "production" else "/redoc",
     openapi_url=None if os.getenv("ENVIRONMENT") == "production" else "/openapi.json",
@@ -322,3 +329,19 @@ class PublicThrottle:
 
 
 app.add_middleware(PublicThrottle)
+
+
+def configure_browser_access(application: FastAPI, domain: str):
+    """Keep staging and local deployments same-origin. Gateway secrets are server-only."""
+    if domain != "sautiimpact.org":
+        return
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=["https://sautiimpact.org", "https://sautiimpact.co.tz"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "Range"],
+        expose_headers=["X-Request-ID", "Retry-After", "Content-Range", "Accept-Ranges"],
+    )
+
+
+configure_browser_access(app, os.getenv("SAUTI_DOMAIN", ""))

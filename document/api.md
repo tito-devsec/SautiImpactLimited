@@ -2,6 +2,8 @@
 
 Use [openapi.json](openapi.json) in Postman or an OpenAPI client. The [endpoint index](endpoints.md) lists every route, request and successful result. All examples use invented data. Dates are illustrative. Use today's Dar es Salaam date for inventory and future dates for commitments.
 
+Use `https://api.sautiimpact.org/api/v1` for production or `https://api.sautiimpact.co.tz/api/v1` for the Tanzania address. Both reach the same deployment. See [all hostnames, DNS records and callback URLs](domains.md).
+
 ## Transport and errors
 
 The local origin is http://127.0.0.1:8000 with base path /api/v1. Health probes use /health and /ready. Dates are YYYY-MM-DD and timestamps include a timezone. Send application/json. Reject unexpected fields client-side. UUIDs are strings. A no-result list is an empty array.

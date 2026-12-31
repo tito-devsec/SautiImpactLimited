@@ -2,6 +2,16 @@
 
 See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi.json) for field constraints, bodies, headers and error responses.
 
+## API servers
+
+- `/` — Same origin (local development or website proxy)
+- `https://api.sautiimpact.org` — Primary production API
+- `https://api.sautiimpact.co.tz` — Tanzania production API
+
+Use each route below as written. See the [complete hostname and DNS list](domains.md).
+
+## Routes
+
 | HTTP | Route | Input | Success | Session |
 |---|---|---|---|---|
 | GET | `/health` | – | 200 Health | Public |

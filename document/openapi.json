@@ -4,6 +4,20 @@
     "title": "Sauti Impact",
     "version": "0.3.0"
   },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Same origin (local development or website proxy)"
+    },
+    {
+      "url": "https://api.sautiimpact.org",
+      "description": "Primary production API"
+    },
+    {
+      "url": "https://api.sautiimpact.co.tz",
+      "description": "Tanzania production API"
+    }
+  ],
   "paths": {
     "/health": {
       "get": {
