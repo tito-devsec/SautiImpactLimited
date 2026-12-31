@@ -40,7 +40,10 @@ def account(c, a):
         BASE + "/auth/invitations/confirm", json=dict(token=token, otp=otp.now())
     ).is_success
     assert c.post(url, headers=a, json=issue).status_code == 409
-    auth = c.post(BASE + "/auth/login", json=dict(username=name, password=pw, otp=otp.now()))
+    auth = c.post(
+        BASE + "/auth/workspace-login", json=dict(username=name, password=pw, otp=otp.now())
+    )
+    assert auth.json()["workspace"] == "partner"
     return {"Authorization": "Bearer " + auth.json()["access_token"]}
 
 
