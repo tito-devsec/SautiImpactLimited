@@ -17,9 +17,9 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import { type T, type S, Block, Intro, CTA, Load, useText } from "./shared";
+import { type T, type S, Block, Intro, CTA, Load, useText, preview } from "./shared";
 import { RequestForm } from "./portal";
-import { Hero, About, Ways, ProgramGuide, Chapter } from "./features";
+import { Hero, About, Ways, ProgramGuide, Chapter, PartnerShowcase } from "./features";
 import a from "./images/program-0.webp";
 import b from "./images/program-1.webp";
 import c from "./images/program-2.webp";
@@ -27,64 +27,19 @@ import d from "./images/program-3.webp";
 
 export const programs = (t: T) => [
   {
-    slug: "menstrual-support",
-    title: t("Menstrual support", "Msaada wa hedhi"),
-    img: a,
-    icon: HandHeart,
-    age: "10–19",
-    copy: t(
-      "Ask for supplies privately and learn about periods in an accessible format.",
-      "Omba vifaa kwa faragha na ujifunze kuhusu hedhi kwa njia inayokufaa.",
-    ),
-    detail: t(
-      "A designated female teacher handles requests privately. Schools track supplies so they can plan ahead. Partners can offer kits without receiving girls’ names or individual requests.",
-      "Mwalimu mlezi wa kike hupokea maombi kwa faragha. Shule hufuatilia akiba ili kupanga mapema. Washirika wanaweza kutoa vifaa bila kuona majina au maombi ya wasichana.",
-    ),
+    slug: "haki-yangu", title: "Haki Yangu", icon: BookOpen, img: d, age: "6–19",
+    copy: t("Know your rights. Accessible learning for every child.", "Jua haki zako. Elimu inayofikika kwa kila mtoto."),
+    detail: t("Boys and girls learn about their rights, inclusion, education and safety from reviewed bilingual content. Ages 6–9 learn with a teacher or parent. The rights navigator retrieves approved information rather than inventing legal advice. Audio and Tanzanian Sign Language materials require expert review before release.", "Wavulana na wasichana hujifunza haki, ujumuishi, elimu na usalama kupitia maudhui yaliyohakikiwa. Watoto wa miaka 6–9 hujifunza na mwalimu au mzazi. Kitafutaji cha haki hutumia taarifa zilizoidhinishwa bila kubuni ushauri wa kisheria. Sauti na video za Lugha ya Alama ya Tanzania lazima zihakikiwe.")
   },
   {
-    slug: "voice-and-safety",
-    title: t("Student voice & safety", "Sauti na usalama"),
-    img: b,
-    icon: Speech,
-    age: "10–19",
-    copy: t(
-      "Help girls speak up, know their rights and find trusted adults.",
-      "Wasaidie wasichana kueleza mawazo, kujua haki na kupata msaada.",
-    ),
-    detail: t(
-      "An inaccessible classroom, bullying or pressure to marry can interrupt a girl’s education. Schools can listen to suggestions and use a separate confidential process for safety concerns.",
-      "Darasa lisilofikika, uonevu au shinikizo la kuolewa vinaweza kukatiza elimu. Shule zinaweza kusikiliza mapendekezo na kushughulikia masuala ya usalama kwa faragha.",
-    ),
+    slug: "sauti-yangu", title: "Sauti Yangu", icon: Speech, img: b, age: "6–19",
+    copy: t("Every child's opinion matters. Participate without revealing your identity.", "Maoni ya kila mtoto yana thamani. Shiriki bila kujitambulisha."),
+    detail: t("Boys and girls aged 10–19 can vote in approved priority polls, use school-issued anonymous suggestion passes and track responses. Teachers and parents facilitate younger children's participation. Aggregated feedback highlights recurring priorities. Safety disclosures use a separate confidential human-led process, never a public poll.", "Wavulana na wasichana wa miaka 10–19 wanaweza kupiga kura za vipaumbele, kutumia misimbo ya shule kutoa maoni bila majina na kufuatilia majibu. Walimu na wazazi huwasaidia wadogo kushiriki. Maoni ya jumla huonyesha vipaumbele vinavyojirudia. Taarifa za ukatili hushughulikiwa kwa faragha na watu waliofunzwa.")
   },
   {
-    slug: "accessible-visits",
-    title: t("Accessible visits & events", "Ziara na matukio jumuishi"),
-    img: c,
-    icon: CalendarDays,
-    age: "10–19",
-    copy: t(
-      "Plan activities with interpreters, accessible spaces and transport in mind.",
-      "Panga shughuli zenye wakalimani, maeneo yanayofikika na usafiri.",
-    ),
-    detail: t(
-      "Schools review each visit before students take part. Partners can propose a trip or offer support. Public listings show the arrangements that organizers have confirmed.",
-      "Shule hupitia kila ziara kabla ya wanafunzi kushiriki. Washirika wanaweza kupendekeza ziara au kutoa msaada. Matukio yanaonyesha huduma zilizothibitishwa.",
-    ),
-  },
-  {
-    slug: "early-years",
-    title: t("Early years support", "Msaada wa miaka ya awali"),
-    img: d,
-    icon: BookOpen,
-    age: "6–9",
-    copy: t(
-      "Teachers and parents work together. Children in this group do not use the app.",
-      "Walimu na wazazi hushirikiana. Watoto wa kundi hili hawatumii programu.",
-    ),
-    detail: t(
-      "With a guardian’s consent, a teacher can follow up on attendance, barriers to learning and assistive devices that need attention. Adults can share rights stories with a child.",
-      "Kwa ridhaa ya mzazi au mlezi, mwalimu hufuatilia mahudhurio, vikwazo vya kujifunza na vifaa saidizi vinavyohitaji matengenezo. Watu wazima wanaweza kumsomea mtoto hadithi za haki.",
-    ),
+    slug: "sauti-access", title: "Sauti Access", icon: HandHeart, img: a, age: "6–19",
+    copy: t("The right resources, at the right school or community, at the right time.", "Rasilimali sahihi, katika shule au jamii sahihi, kwa wakati sahihi."),
+    detail: t("Schools verify institutional needs such as interpreters, accessible toilets, wheelchair repair, learning kits and transport. Authorized partners see approved quantities and coordinate commitments and delivery. Akiba ya Dada remains dedicated to private menstrual support for those who need it. General support is open to boys and girls, with a focus on disability inclusion.", "Shule huthibitisha mahitaji kama wakalimani, vyoo vinavyofikika, matengenezo ya viti vya magurudumu, vifaa vya kujifunzia na usafiri. Washirika walioidhinishwa huona kiasi kilichothibitishwa na kuratibu ahadi na upokeaji wa msaada. Akiba ya Dada inaendelea kutoa msaada wa hedhi kwa faragha kwa wanaouhitaji. Msaada wa jumla ni kwa wavulana na wasichana, hasa wenye ulemavu.")
   },
 ];
 function Ages() {
@@ -95,8 +50,8 @@ function Ages() {
         {t("Who we support", "Tunaowasaidia")}
         <small>
           {t(
-            "Girls with disabilities in Tanzania",
-            "Wasichana wenye ulemavu Tanzania",
+            "Boys and girls in Tanzania, especially children with disabilities",
+            "Wavulana na wasichana Tanzania, hasa watoto wenye ulemavu",
           )}
         </small>
       </h2>
@@ -129,7 +84,7 @@ function Ages() {
 function Cards() {
   const t = useText();
   return (
-    <div className="photos four">
+    <div className="photos three">
       {programs(t).map(({ slug, title, age, img, copy, icon: Icon }) => (
         <Link key={slug} to={"/programs/" + slug}>
           <img loading="lazy" src={img} alt="" />
@@ -153,24 +108,26 @@ export function Home({ paused }: { paused: boolean }) {
     <>
       <Hero paused={paused} />
       <Ages />
+      <PartnerShowcase paused={paused} />
+      <ReachMetrics />
       <div className="wrap section split lead">
         <h2>
           {t(
-            "A girl knows what would help her stay in school. She deserves a way to ask.",
-            "Msichana anajua kitakachomsaidia kubaki shuleni. Anastahili nafasi ya kusema.",
+            "Every child deserves to learn, be heard and receive the support they need.",
+            "Kila mtoto anastahili kujifunza, kusikilizwa na kupata msaada anaohitaji.",
           )}
         </h2>
         <div>
           <p>
             {t(
-              "A missing interpreter can mean sitting through a whole lesson without understanding it. An empty cupboard can mean asking a classmate for a pad. And a girl who fears bullying or pressure to marry needs someone she can speak to in confidence.",
-              "Bila mkalimani, msichana anaweza kukaa darasani bila kuelewa somo. Pedi zikiisha, huenda akalazimika kuomba kwa mwenzake. Akikabiliwa na uonevu au shinikizo la kuolewa, anahitaji mtu wa kumweleza kwa faragha.",
+              "A child who cannot access a classroom, hear a lesson, get essential supplies or report bullying may miss out on education. Schools and communities know what is missing. Sauti helps them share verified needs with the right partners, without exposing individual children.",
+              "Mtoto asipoweza kufika darasani, kuelewa somo, kupata vifaa au kuripoti uonevu anaweza kukosa elimu. Shule na jamii zinajua mahitaji yao. Sauti huzisaidia kushirikisha mahitaji yaliyothibitishwa kwa washirika bila kuwatambulisha watoto.",
             )}
           </p>
           <p>
             {t(
-              "Sauti connects girls, families and teachers with people who can help. Our proposed pilot starts with girls’ secondary schools in Dar es Salaam.",
-              "Sauti inaunganisha wasichana, familia na walimu na watu wanaoweza kusaidia. Tunapanga kuanza na shule za sekondari za wasichana Dar es Salaam.",
+              "Our open-source platform connects schools, communities, families and verified stakeholders. The proposed Dar es Salaam pilot will prioritize children with disabilities, including girls facing gender-related barriers.",
+              "Mfumo wetu huria unaunganisha shule, jamii, familia na wadau waliothibitishwa. Majaribio yanayopangwa Dar es Salaam yataweka kipaumbele kwa watoto wenye ulemavu, wakiwemo wasichana wenye vikwazo vya kijinsia.",
             )}
           </p>
           <Link to="/about#pilot">
@@ -207,7 +164,7 @@ export function Home({ paused }: { paused: boolean }) {
               "Ziara ya darasa huanza kabla ya basi kufika. Angalia jinsi shule na wenyeji wanavyoweza kumshirikisha kila mwanafunzi.",
             )}
           </p>
-          <CTA to="/programs/accessible-visits" icon={CalendarDays}>
+          <CTA to="/events" icon={CalendarDays}>
             {t("Accessible visits", "Ziara jumuishi")}
           </CTA>
         </div>
@@ -220,8 +177,8 @@ export function Home({ paused }: { paused: boolean }) {
               Speech,
               t("Listen", "Sikiliza"),
               t(
-                "Girls share what would help. For ages 6–9, parents and teachers speak with the child and manage the process.",
-                "Wasichana hueleza mahitaji yao. Kwa miaka 6–9, wazazi na walimu huzungumza na mtoto na kusimamia mchakato.",
+                "Children share what would help. For ages 6–9, parents and teachers speak with the child and manage the process.",
+                "Watoto hueleza mahitaji yao. Kwa miaka 6–9, wazazi na walimu huzungumza na mtoto na kusimamia mchakato.",
               ),
             ],
             [
@@ -269,7 +226,7 @@ export function Home({ paused }: { paused: boolean }) {
           </p>
           <div className="actions">
             <CTA icon={LockKeyhole} to="/privacy">
-              {t("How we protect girls", "Tunavyowalinda wasichana")}
+              {t("How we protect children", "Tunavyowalinda watoto")}
             </CTA>
             <CTA icon={HandHeart} to="/partners">
               {t("Become a partner", "Kuwa mshirika")}
@@ -287,8 +244,8 @@ export function Programs() {
       <Intro
         title={t("Our programs", "Programu zetu")}
         copy={t(
-          "Four ways to help girls take part in school life.",
-          "Njia nne za kusaidia wasichana kushiriki shuleni.",
+          "Three connected programmes for rights, participation and essential support.",
+          "Programu tatu zinazounganisha haki, ushiriki na msaada muhimu.",
         )}
       />
       <div className="section">
@@ -304,7 +261,7 @@ export function Programs() {
 export function ProgramPage() {
   const t = useText(),
     { slug } = useParams(),
-    p = programs(t).find((x) => x.slug === slug);
+    p = programs(t).find((x) => x.slug === ({ "menstrual-support": "sauti-access", "voice-and-safety": "sauti-yangu", "accessible-visits": "sauti-access", "early-years": "haki-yangu" } as Record<string,string>)[slug || ""] || x.slug === slug);
   if (!p) return <Programs />;
   return (
     <>
@@ -322,9 +279,9 @@ export function ProgramPage() {
             </CTA>
             <CTA
               icon={HeartHandshake}
-              to={p.img === c ? "/events" : "/partners"}
+              to={p.slug === "sauti-access" ? "/events" : "/partners"}
             >
-              {p.img === c
+              {p.slug === "sauti-access"
                 ? t("View events", "Ona matukio")
                 : t("Get involved", "Shiriki")}
             </CTA>
@@ -532,10 +489,28 @@ export function Visit({ token }: { token?: string }) {
     </div>
   );
 }
+export function ReachMetrics() {
+  const t = useText();
+  return <section className="wrap reach-band" aria-label={t("Verified reach", "Matokeo yaliyothibitishwa")}>
+    <div className="sectionTitle"><h2>{t("Our reach", "Tumewafikia wangapi")}</h2><Link to="/stories">{t("Impact reports", "Ripoti za matokeo")}</Link></div>
+    {preview ? <><div className="reach-grid">{[t("Children reached","Watoto waliofikiwa"),t("Schools reached","Shule zilizofikiwa"),t("Communities reached","Jamii zilizofikiwa")].map(label=><div key={label}><strong>—</strong><span>{label}</span></div>)}</div><p className="reach-note">{t("Awaiting verified pilot results.","Tunasubiri matokeo yaliyothibitishwa ya majaribio.")}</p></> : <Load<S["ReachSnapshot"]> path="/public/reach">{(data) => <>
+      <div className="reach-grid">
+        {[
+          [t("Children reached", "Watoto waliofikiwa"), data.counts ? data.counts.children_reached_at_least.toLocaleString() + "+" : "—"],
+          [t("Schools reached", "Shule zilizofikiwa"), data.counts?.schools_reached ?? "—"],
+          [t("Communities reached", "Jamii zilizofikiwa"), data.counts?.communities_reached ?? "—"]
+        ].map(([label,value]) => <div key={label}><strong>{value}</strong><span>{label}</span></div>)}
+      </div>
+      <p className="reach-note">{data.published_at ? t("Reviewed snapshot · ", "Matokeo yaliyohakikiwa · ") + date(data.published_at, t) : t("Awaiting verified pilot results. No invented numbers.", "Tunasubiri matokeo yaliyothibitishwa ya majaribio.")}</p>
+      <small>{t("Counts reflect verified school learner records receiving support, deduplicated across programmes. Small groups are withheld for privacy; reach is not proof of improved outcomes.", "Idadi inahusu kumbukumbu za wanafunzi waliopata msaada, bila kuhesabu programu mara mbili. Makundi madogo hayatajwi kwa faragha; kufikiwa si uthibitisho wa mabadiliko.")}</small>
+    </>}</Load>}
+  </section>;
+}
 export function Impact() {
   const t = useText();
   return (
     <>
+      <ReachMetrics />
       <Load<S["Public"]> path="/public/impact">
         {(stats) => (
           <div className="stats">
@@ -620,8 +595,8 @@ export function Page({ page }: { page: string }) {
         <Intro
           title={t("Safeguarding & privacy", "Ulinzi na faragha")}
           copy={t(
-            "Every girl deserves to feel safe and be heard.",
-            "Kila msichana ana haki ya kujisikia salama na kusikilizwa.",
+            "Every child deserves to feel safe and be heard.",
+            "Kila mtoto ana haki ya kujisikia salama na kusikilizwa.",
           )}
         />
         <Chapter
@@ -693,8 +668,8 @@ export function Page({ page }: { page: string }) {
         copy={
           school
             ? t(
-                "Join our proposed Dar es Salaam pilot for girls’ secondary schools.",
-                "Shiriki katika majaribio yanayopangwa kwa shule za sekondari za wasichana Dar es Salaam.",
+                "Join our proposed Dar es Salaam pilot for inclusive primary and secondary schools.",
+                "Shiriki katika majaribio yanayopangwa kwa shule jumuishi za msingi na sekondari Dar es Salaam.",
               )
             : contact
               ? t(
@@ -702,8 +677,8 @@ export function Page({ page }: { page: string }) {
                   "Wasiliana na timu yetu kwa maswali ya kawaida.",
                 )
               : t(
-                  "Help girls stay in school and participate on equal terms.",
-                  "Saidia wasichana waendelee na shule na kushiriki kwa usawa.",
+                  "Help children stay in school and participate on equal terms.",
+                  "Saidia watoto waendelee na shule na kushiriki kwa usawa.",
                 )
         }
       />
@@ -748,14 +723,14 @@ export function Page({ page }: { page: string }) {
               <h2>{t("Ways to partner", "Njia za kushirikiana")}</h2>
               <p>
                 {t(
-                  "We welcome inquiries from the Ministry of Community Development, Gender, Women and Special Groups, UNICEF, NGOs, donors and companies interested in girls’ education, gender equality, disability and social inclusion (GEDSI), and ending child marriage.",
-                  "Tunakaribisha Wizara ya Maendeleo ya Jamii, Jinsia, Wanawake na Makundi Maalum, UNICEF, mashirika, wafadhili na kampuni kusaidia elimu ya wasichana, usawa wa kijinsia, ujumuishi na kutokomeza ndoa za utotoni.",
+                  "We welcome inquiries from the Ministry of Community Development, Gender, Women and Special Groups, UNICEF, NGOs, donors and companies, ward, district and regional education officers interested in inclusive education, gender equality, disability and social inclusion (GEDSI), and ending child marriage.",
+                  "Tunakaribisha Wizara ya Maendeleo ya Jamii, Jinsia, Wanawake na Makundi Maalum, UNICEF, mashirika, wafadhili na kampuni, maafisa elimu wa kata, wilaya na mkoa kusaidia elimu jumuishi, usawa wa kijinsia, ujumuishi na kutokomeza ndoa za utotoni.",
                 )}
               </p>
               <p>
                 {t(
-                  "Fund the pilot, supply pads or kits, provide interpreters, host accessible visits or contribute technical support.",
-                  "Fadhili majaribio, toa pedi, vifaa au wakalimani, andaa ziara jumuishi au toa msaada wa kiufundi.",
+                  "Review approved institutional needs in the partner portal, pledge resources, provide interpreters, support wheelchair repair or accessible facilities, and follow confirmed delivery. Fund the pilot or host accessible visits.",
+                  "Angalia mahitaji yaliyoidhinishwa kwenye akaunti ya mshirika, ahidi rasilimali, toa wakalimani, saidia matengenezo ya viti vya magurudumu au miundombinu jumuishi na fuatilia upokeaji. Fadhili majaribio au andaa ziara.",
                 )}
               </p>
               <div className="actions">

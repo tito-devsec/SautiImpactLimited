@@ -1,5 +1,6 @@
 """Bilingual reviewed age-filtered library; preserves the existing offline lesson API."""
 
+import re
 from datetime import date
 from typing import Literal
 from uuid import UUID
@@ -9,8 +10,10 @@ from fastapi.responses import Response
 from pydantic import AnyUrl, Field, field_validator
 
 from ..common import DB, ID, OK, Input, audit, require, today
-from ..db import execute, one, rows
+from ..db import execute, one, rows, settings
+from ..retrieval import Article, retrieve
 from .auth import Admin, Staff, User
+from .lessons import encoder
 from .school_access import AgeBand, EventUser, Portal, PortalPrincipal, require_focal
 
 router = APIRouter(prefix="/api/v1", tags=["Age-filtered learning"])
@@ -135,6 +138,70 @@ def list_content(s, band, category=None):
 @router.get("/learning")
 def learner_content(s: DB, user: Portal, category: Category | None = None) -> list[AgeContent]:
     return list_content(s, user.age_band, category)
+
+
+class AgeSearch(Input):
+    query: str = Field(min_length=2, max_length=120)
+    locale: Literal["en", "sw"] = "sw"
+
+
+def search_library(s, band, body):
+    cards = [r for r in list_content(s, band) if r["category"] != "menstrual"]
+    if not cards:
+        return []
+    cfg = settings()
+    if cfg.rights_model_path:
+        articles = [
+            Article(
+                key=str(r["id"]),
+                title=r["title_" + body.locale],
+                summary=r["body_" + body.locale],
+                jurisdiction="TZ",
+                audience=band,
+                section=r["reference"],
+                source=r["source"],
+                approved=True,
+                valid_until=r["valid_until"],
+            )
+            for r in cards
+        ]
+        hits = retrieve(
+            articles,
+            body.query,
+            encoder=encoder(cfg.rights_model_path, cfg.rights_model_sha256),
+            jurisdiction="TZ",
+            audience=band,
+            as_of=today(),
+            threshold=cfg.rights_similarity_threshold,
+        )
+        by_id = {str(r["id"]): r for r in cards}
+        return [by_id[a.key] for a in hits]
+    tokens = set(re.findall(r"\w{2,}", body.query.casefold()))
+
+    def score(r):
+        return len(
+            tokens.intersection(
+                re.findall(
+                    r"\w{2,}",
+                    (r["title_" + body.locale] + " " + r["body_" + body.locale]).casefold(),
+                )
+            )
+        )
+
+    return sorted((r for r in cards if score(r)), key=score, reverse=True)[:3]
+
+
+@router.post("/learning/rights/search")
+def learner_rights_search(s: DB, user: Portal, body: AgeSearch) -> list[AgeContent]:
+    return search_library(s, user.age_band, body)
+
+
+@router.post("/schools/{school_id}/learning/rights/search")
+def teacher_rights_search(
+    s: DB, user: User, school_id: UUID, age_band: AgeBand, body: AgeSearch
+) -> list[AgeContent]:
+    require_focal(s, school_id, user.id)
+    return search_library(s, age_band, body)
 
 
 @router.get("/schools/{school_id}/learning")

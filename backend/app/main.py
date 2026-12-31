@@ -22,6 +22,7 @@ from .modules import (
     education,
     events,
     forecast,
+    inclusion,
     inventory,
     learning,
     lessons,
@@ -33,6 +34,7 @@ from .modules import (
     organizations,
     outreach,
     partners,
+    polls,
     safety,
     school_access,
     sms,
@@ -179,11 +181,13 @@ app.include_router(forecast.router)
 app.include_router(partners.router)
 app.include_router(outreach.router)
 app.include_router(voice.router)
+app.include_router(polls.router)
 app.include_router(lessons.router)
 app.include_router(education.router)
 app.include_router(sms.router)
 app.include_router(sync.router)
 app.include_router(analytics.router)
+app.include_router(inclusion.router)
 app.include_router(administration.router)
 app.include_router(messaging.router)
 app.include_router(onboarding.router)
@@ -264,6 +268,7 @@ class PublicThrottle:
         "/api/v1/messaging/join",
         "/api/v1/messaging/withdraw",
         "/api/v1/voice",
+        "/api/v1/voice/ballot",
         "/api/v1/voice/status",
         "/api/v1/rights/search",
         "/api/v1/messaging/nextsms/callback",

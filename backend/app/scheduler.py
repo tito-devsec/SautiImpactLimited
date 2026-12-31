@@ -79,6 +79,16 @@ def generate(day=None):
             execute(s, "SELECT public.sauti_retention()")
             execute(
                 s,
+                "DELETE FROM poll_ticket t USING priority_poll p WHERE p.id=t.poll AND (p.cancelled OR p.closes<:d OR t.expires<=now())",
+                d=today(),
+            )
+            execute(
+                s,
+                "DELETE FROM poll_claim c USING priority_poll p WHERE p.id=c.poll AND p.closes<CAST(:d AS date)-30",
+                d=today(),
+            )
+            execute(
+                s,
                 """DELETE FROM public_request WHERE (status IN ('declined','closed','approved') AND updated<now()-interval '90 days') OR (partner IS NULL AND created<now()-interval '180 days')""",
             )
             execute(s, "DELETE FROM portal_session WHERE expires<=now()")

@@ -44,8 +44,8 @@ export function Hero({ paused }: { paused: boolean }) {
         fetchPriority="high"
         src={hero}
         alt={t(
-          "Two school friends laughing together",
-          "Marafiki wawili wakicheka pamoja shuleni",
+          "Illustration of schoolchildren, including a wheelchair user",
+          "Picha ya mfano ya wanafunzi, akiwemo anayetumia kiti cha magurudumu",
         )}
       />
       {animated && (
@@ -58,13 +58,13 @@ export function Hero({ paused }: { paused: boolean }) {
       )}
       <div className="wrap">
         <h1>
-          {t("Every girl.", "Kila msichana.")}{" "}
+          {t("Every child.", "Kila mtoto.")}{" "}
           <span>{t("Every voice.", "Kila sauti.")}</span>
         </h1>
         <p>
           {t(
-            "We help girls with disabilities in Tanzania stay in school, know their rights and be heard.",
-            "Tunawasaidia wasichana wenye ulemavu Tanzania kuendelea na shule, kujua haki zao na kusikilizwa.",
+            "An open-source AI platform helping children with disabilities in Tanzania access essential resources, know their rights, learn and influence decisions affecting their lives.",
+            "Mfumo huria wa akili bandia unaowawezesha watoto wenye ulemavu Tanzania kupata rasilimali, kujua haki zao, kujifunza na kushiriki maamuzi yanayowahusu.",
           )}
         </p>
         <div className="actions">
@@ -179,8 +179,8 @@ export function About() {
           <h1>{t("Our story", "Historia yetu")}</h1>
           <p>
             {t(
-              "Our mission is to help girls with disabilities stay in school, know their rights and have a say in decisions that affect them.",
-              "Dhamira yetu ni kuwasaidia wasichana wenye ulemavu kuendelea na shule, kujua haki zao na kutoa maoni kuhusu maamuzi yanayowahusu.",
+              "Our mission is to help children with disabilities stay in school, access resources, know their rights and influence decisions that affect them. Boys and girls are included, with special attention to barriers faced by girls.",
+              "Dhamira yetu ni kuwasaidia watoto wenye ulemavu kuendelea na shule, kupata rasilimali, kujua haki zao na kutoa maoni. Wavulana na wasichana wote wanashirikishwa, kwa kuzingatia vikwazo vya wasichana.",
             )}
           </p>
         </div>
@@ -188,8 +188,8 @@ export function About() {
       <Chapter title={t("Our vision", "Maono yetu")} id="vision">
         <p className="statement">
           {t(
-            "A Tanzania where every girl can enter her classroom, take part in a lesson and ask for help in a way that works for her.",
-            "Tanzania ambako kila msichana anaweza kuingia darasani, kushiriki katika somo na kuomba msaada kwa njia inayomfaa.",
+            "A Tanzania where every child can access education, participate in decisions and request support with dignity.",
+            "Tanzania ambako kila mtoto anaweza kupata elimu, kushiriki maamuzi na kuomba msaada kwa heshima.",
           )}
         </p>
       </Chapter>
@@ -224,16 +224,16 @@ export function About() {
               icon: Speech,
               name: t("Listening", "Kusikiliza"),
               copy: t(
-                "Girls can tell a teacher what is missing from a lesson or a school activity.",
-                "Wasichana wanaweza kumweleza mwalimu kinachokosekana katika somo au shughuli ya shule.",
+                "Children can tell a teacher what is missing from a lesson or a school activity.",
+                "Watoto wanaweza kumweleza mwalimu kinachokosekana katika somo au shughuli ya shule.",
               ),
             },
             {
               icon: Users,
               name: t("Partnership", "Ushirikiano"),
               copy: t(
-                "Families, teachers and local organizations each have a role in keeping girls in school.",
-                "Familia, walimu na mashirika ya hapa nchini wana wajibu wa kuwasaidia wasichana kuendelea na shule.",
+                "Families, teachers and local organizations each have a role in keeping children in school.",
+                "Familia, walimu na mashirika ya hapa nchini wana wajibu wa kuwasaidia watoto kuendelea na shule.",
               ),
             },
           ]}
@@ -242,14 +242,14 @@ export function About() {
       <Chapter title={t("How it started", "Tulivyoanza")} id="beginnings">
         <p>
           {t(
-            "In a boarding school, a girl who needs a pad may have no phone and nowhere private to ask. A classmate who uses sign language may find out on the day of a school trip that no interpreter is coming. Both girls know exactly what would help. The question is whether anyone can hear them in time.",
+            "In a boarding school, a girl who needs a pad may have no phone and nowhere private to ask. A classmate who uses sign language may find out on the day of a school trip that no interpreter is coming. Both children know exactly what would help. The question is whether anyone can hear them in time.",
             "Katika shule ya bweni, msichana anayehitaji pedi anaweza kukosa simu na sehemu ya kuomba kwa faragha. Mwenzake anayetumia lugha ya alama anaweza kugundua siku ya ziara kuwa hakuna mkalimani. Wote wanajua wanachohitaji. Je, kuna anayewasikiliza kwa wakati?",
           )}
         </p>
         <p>
           {t(
-            "That question shaped Sauti. The name means “voice” in Kiswahili. We started in Dar es Salaam with a plan to connect girls to a trusted female teacher through school facilities, so owning a smartphone would never be a condition for asking for help.",
-            "Swali hilo ndilo chimbuko la Sauti. Tulianza Dar es Salaam kwa lengo la kuwaunganisha wasichana na mwalimu mlezi wa kike kupitia vifaa vya shule, bila kulazimika kumiliki simu janja.",
+            "That question shaped Sauti. The name means “voice” in Kiswahili. We started in Dar es Salaam with a plan to connect children to a trusted female teacher through school facilities, so owning a smartphone would never be a condition for asking for help.",
+            "Swali hilo ndilo chimbuko la Sauti. Tulianza Dar es Salaam kwa lengo la kuwaunganisha watoto na mwalimu mlezi wa kike kupitia vifaa vya shule, bila kulazimika kumiliki simu janja.",
           )}
         </p>
         <p>
@@ -258,8 +258,9 @@ export function About() {
             "Shule inaweza kueleza hitaji la vifaa au ukalimani kwa mshirika huku ikitunza siri za maombi na taarifa za usalama. Kwa watoto wadogo, walimu na wazazi huongoza kila hatua.",
           )}
         </p>
+        <p>{t("Schools and communities identify needs. Sauti verifies and organizes approved institutional requests; invited NGOs, companies and public-sector stakeholders can respond and track confirmed deliveries. For example, one school may need interpreters and menstrual kits, another accessible toilets or wheelchair repair. These are illustrative needs, not claims about an actual school.", "Shule na jamii hutambua mahitaji. Sauti hupanga maombi yaliyothibitishwa; mashirika, kampuni na wadau wa serikali walioalikwa wanaweza kutoa msaada na kufuatilia upokeaji. Kwa mfano, shule moja inaweza kuhitaji wakalimani na pedi, nyingine choo rafiki au matengenezo ya viti vya magurudumu. Hii ni mifano, si taarifa za shule halisi.")}</p>
         <Link to="/programs">
-          {t("Explore our four programs", "Angalia programu zetu nne")}
+          {t("Explore our three programs", "Angalia programu zetu tatu")}
         </Link>
       </Chapter>
       <Chapter
@@ -270,8 +271,8 @@ export function About() {
           <div>
             <p>
               {t(
-                "We plan to start with girls’ secondary schools in Dar es Salaam. Jangwani Girls Secondary School is a possible pilot site. Participation is still to be confirmed.",
-                "Tunapanga kuanza na shule za sekondari za wasichana Dar es Salaam. Shule ya Sekondari ya Wasichana Jangwani inapendekezwa kwa majaribio. Ushiriki wake bado haujathibitishwa.",
+                "We plan to start with an inclusive school in Dar es Salaam, with boys and girls eligible across the platform. Jangwani Girls Secondary School is a possible pilot site. Participation is still to be confirmed.",
+                "Tunapanga kuanza na shule jumuishi Dar es Salaam, huku wavulana na wasichana wakistahili kushiriki. Shule ya Sekondari ya Wasichana Jangwani inapendekezwa kwa majaribio. Ushiriki wake bado haujathibitishwa.",
               )}
             </p>
             <CTA icon={School} to="/schools">
@@ -301,8 +302,8 @@ export function About() {
           <div>
             <p>
               {t(
-                "Tito is a software developer based in Dar es Salaam with a background in full-stack development and cybersecurity. He founded Sauti to help schools and communities make it easier for girls with disabilities to access support, learn about their rights and be heard.",
-                "Tito ni mtengenezaji wa programu anayeishi Dar es Salaam mwenye uzoefu wa kutengeneza mifumo ya programu na usalama wa kidijitali. Alianzisha Sauti kusaidia shule na jamii kuwawezesha wasichana wenye ulemavu kupata msaada, kujifunza haki zao na kusikilizwa.",
+                "Tito is a software developer based in Dar es Salaam with a background in full-stack development and cybersecurity. He founded Sauti to help schools and communities make it easier for children with disabilities to access support, learn about their rights and be heard.",
+                "Tito ni mtengenezaji wa programu anayeishi Dar es Salaam mwenye uzoefu wa kutengeneza mifumo ya programu na usalama wa kidijitali. Alianzisha Sauti kusaidia shule na jamii kuwawezesha watoto wenye ulemavu kupata msaada, kujifunza haki zao na kusikilizwa.",
               )}
             </p>
             <p>
@@ -330,114 +331,40 @@ export function About() {
 export function ProgramGuide({ slug }: { slug: string }) {
   const t = useText();
   const guides: Record<string, Point[]> = {
-    "menstrual-support": [
-      {
-        icon: LockKeyhole,
-        name: t("Ask in private", "Omba kwa faragha"),
-        copy: t(
-          "Use the school’s private access point or speak to the designated female teacher.",
-          "Tumia sehemu ya faragha ya shule au zungumza na mwalimu mlezi wa kike.",
-        ),
-      },
-      {
-        icon: HandHeart,
-        name: t("Collect supplies", "Pokea vifaa"),
-        copy: t(
-          "Agree on a discreet place to collect supplies with the teacher.",
-          "Kubalianeni na mwalimu mahali pa kuchukua vifaa kwa faragha.",
-        ),
-      },
-      {
-        icon: School,
-        name: t("Plan ahead", "Panga mapema"),
-        copy: t(
-          "The school can use its stock records to see when to request more kits.",
-          "Shule inaweza kutumia kumbukumbu za akiba kujua lini iombe vifaa zaidi.",
-        ),
-      },
+    "haki-yangu": [
+      {icon: BookOpen, name: t("Learn your rights","Jifunze haki zako"), copy: t("Reviewed age-appropriate lessons in English and Kiswahili; audio and sign-language resources when approved.","Masomo yaliyohakikiwa kulingana na umri kwa Kiingereza na Kiswahili; sauti na lugha ya alama vikishaidhinishwa.")},
+      {icon: Speech, name: t("Find an answer","Pata jibu"), copy: t("Semantic retrieval is supported with an approved local model. Answers are sourced from reviewed material, not generated legal advice.","Utafutaji wa maana hutumia modeli ya ndani iliyoidhinishwa. Majibu hutoka kwenye taarifa zilizohakikiwa, si ushauri wa kisheria unaobuniwa.")},
+      {icon: ShieldCheck, name: t("Ask a trusted adult","Muulize mtu mzima unayemwamini"), copy: t("A teacher or guardian can help children understand the next step safely.","Mwalimu au mlezi anaweza kusaidia mtoto kuelewa hatua inayofuata kwa usalama.")}
     ],
-    "voice-and-safety": [
-      {
-        icon: Speech,
-        name: t("Share an idea", "Toa wazo"),
-        copy: t(
-          "A suggestion can be about a club, a lesson or an inaccessible room.",
-          "Pendekezo linaweza kuhusu klabu, somo au chumba kisichofikika.",
-        ),
-      },
-      {
-        icon: ShieldCheck,
-        name: t("Raise a concern", "Eleza tatizo"),
-        copy: t(
-          "Use the separate school reporting process for violence, bullying or pressure to marry.",
-          "Tumia njia maalumu ya shule kuripoti ukatili, uonevu au shinikizo la kuolewa.",
-        ),
-      },
-      {
-        icon: LockKeyhole,
-        name: t("Know who reads it", "Jua nani anasoma"),
-        copy: t(
-          "Only the assigned trained female teacher and welfare officer have access to a case.",
-          "Mwalimu mlezi aliyefunzwa na afisa ustawi waliopangiwa suala hilo pekee wanaweza kulisoma.",
-        ),
-      },
+    "sauti-yangu": [
+      {icon: Speech, name: t("Share your priorities","Toa vipaumbele vyako"), copy: t("School-issued anonymous suggestion passes protect identity. Priority polls offer icons and text, with optional device-local read-aloud when a suitable voice is installed.","Misimbo ya shule ya kutoa maoni bila jina hulinda utambulisho. Kura za vipaumbele zina alama na maandishi; usomaji wa sauti hutumika ikiwa sauti inayofaa ipo kwenye kifaa.")},
+      {icon: School, name: t("Identify repeated needs","Tambua mahitaji yanayojirudia"), copy: t("Aggregate category trends and experimental machine learning help authorized school staff spot unusual weeks, not identify individual children.","Mwenendo wa maoni ya jumla na ujifunzaji wa mashine wa majaribio huwasaidia walimu kutambua wiki zisizo za kawaida, bila kutambua mtoto.")},
+      {icon: ShieldCheck, name: t("Track the response","Fuatilia jibu"), copy: t("An anonymous receipt tracks the school response. Private safety cases are handled separately.","Risiti isiyo na jina hufuatilia jibu la shule. Taarifa za usalama hushughulikiwa kando kwa faragha.")}
     ],
-    "accessible-visits": [
-      {
-        icon: CalendarDays,
-        name: t("Choose a visit", "Chagua ziara"),
-        copy: t(
-          "Check the day, time and confirmed arrangements before making plans.",
-          "Angalia siku, saa na huduma zilizothibitishwa kabla ya kupanga.",
-        ),
-      },
-      {
-        icon: Accessibility,
-        name: t("Check the route", "Kagua njia"),
-        copy: t(
-          "Consider transport, the entrance and access to a toilet at the venue.",
-          "Angalia usafiri, njia ya kuingia na upatikanaji wa choo.",
-        ),
-      },
-      {
-        icon: Speech,
-        name: t("Arrange support", "Panga msaada"),
-        copy: t(
-          "Confirm interpreters, Braille or audio description with the host early.",
-          "Thibitisha mapema huduma za wakalimani, nukta nundu au maelezo ya sauti na mwenyeji.",
-        ),
-      },
-    ],
-    "early-years": [
-      {
-        icon: Users,
-        name: t("Family consent", "Ridhaa ya familia"),
-        copy: t(
-          "A parent or guardian gives permission before a teacher creates a child profile.",
-          "Mzazi au mlezi hutoa idhini kabla ya mwalimu kuweka taarifa za mtoto.",
-        ),
-      },
-      {
-        icon: BookOpen,
-        name: t("Learn together", "Jifunzeni pamoja"),
-        copy: t(
-          "An adult can read a short rights story with the child. No child login is needed.",
-          "Mtu mzima anaweza kusoma simulizi fupi ya haki pamoja na mtoto. Mtoto hahitaji akaunti.",
-        ),
-      },
-      {
-        icon: School,
-        name: t("Follow up", "Fuatilia"),
-        copy: t(
-          "The teacher can discuss attendance or a broken learning aid with the family.",
-          "Mwalimu anaweza kuzungumzia mahudhurio au kifaa cha kujifunzia kilichoharibika na familia.",
-        ),
-      },
+    "sauti-access": [
+      {icon: School, name: t("Verify needs","Thibitisha mahitaji"), copy: t("Teachers report institutional needs. School leadership independently approves quantities before invited partners see them.","Walimu huripoti mahitaji ya taasisi. Uongozi wa shule huidhinisha kiasi kabla ya washirika walioalikwa kukiona.")},
+      {icon: HandHeart, name: t("Plan support","Panga msaada"), copy: t("Partners pledge against remaining needs; verified deliveries update the record. Pad and recurring supply forecasts use past aggregate demand, not child profiles.","Washirika huahidi msaada kwa mahitaji yaliyobaki; upokeaji uliothibitishwa husasisha rekodi. Utabiri wa pedi na vifaa vya kawaida hutumia mahitaji ya jumla, si taarifa za watoto.")},
+      {icon: Accessibility, name: t("Include everyone","Jumuisha wote"), copy: t("Akiba ya Dada protects private menstrual requests. All children can benefit from accessible materials, spaces, visits and early-years support.","Akiba ya Dada hulinda maombi ya hedhi kwa faragha. Watoto wote wanaweza kunufaika na vifaa, maeneo, ziara na msaada wa miaka ya awali.")}
     ],
   };
-  return (
-    <Chapter title={t("How it works", "Inavyofanya kazi")} id="steps">
-      <Points items={guides[slug]} />
-    </Chapter>
-  );
+  return <Chapter title={t("How it works", "Inavyofanya kazi")} id="steps"><Points items={guides[slug] || []} /></Chapter>;
+}
+
+export function PartnerShowcase({ paused }: { paused: boolean }) {
+  const t = useText();
+  const [stopped, setStopped] = useState(false);
+  const samples = [
+    {icon: School, label: t("Education partner","Mshirika wa elimu")},
+    {icon: Accessibility, label: t("Disability inclusion partner","Mshirika wa ujumuishi")},
+    {icon: ShieldCheck, label: t("Child rights partner","Mshirika wa haki za mtoto")},
+    {icon: HandHeart, label: t("Community partner","Mshirika wa jamii")},
+    {icon: HeartHandshake, label: t("Resource partner","Mshirika wa rasilimali")},
+  ];
+  return <section className="wrap partner-showcase" aria-label={t("Trusted partner showcase","Washirika wa kuaminika")}>
+    <div className="sectionTitle"><div><h2>{t("Our trusted partners","Washirika wetu wa kuaminika")}</h2><p>{t("Illustrative partner slots · confirmed organizations will appear here with permission.","Nafasi za mfano · taasisi zilizothibitishwa zitaonekana hapa kwa ruhusa.")}</p></div><Link to="/partners">{t("Partner with Sauti","Shirikiana na Sauti")}</Link></div>
+    <div className="partner-marquee" data-paused={paused || stopped}><div className="partner-track">
+       {[0,1].map(i => <div className="partner-set" key={i} aria-hidden={i===1}>{samples.map(({icon: Icon,label}) => <div className="partner-slot" key={label}><Icon aria-hidden="true"/><span>{label}</span></div>)}</div>)}
+    </div></div>
+    <button className="plain partner-motion" onClick={()=>setStopped(!stopped)}>{stopped?t("Resume partner slider","Endelea kusogeza"):t("Pause partner slider","Simamisha kusogeza")}</button>
+  </section>;
 }
