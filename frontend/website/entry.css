@@ -33,8 +33,17 @@
   min-width: 44px;
 }
 .entry-tools a {
-  font-size: 1.3rem;
-  letter-spacing: -0.04em;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.entry-tools img {
+  display: block;
+  width: clamp(6.3rem, 10vw, 8.4rem);
+  height: auto;
+}
+.contrast .entry-tools img {
+  filter: brightness(0) invert(1);
 }
 .entry-column {
   width: min(100%, 26rem);

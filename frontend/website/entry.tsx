@@ -1,3 +1,4 @@
+import logo from "../public/brand/sauti.svg";
 import { useContext, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { Mail, Phone, Clock3 } from "lucide-react";
@@ -199,7 +200,12 @@ export function Entry({ register = false, login }: Props) {
   return (
     <section className="entry-screen">
       <div className="entry-tools">
-        <Link to="/">Sauti</Link>
+        <Link
+          to="/"
+          aria-label={t("Sauti Impact home", "Mwanzo wa Sauti Impact")}
+        >
+          <img src={logo} alt="Sauti Impact Limited" width="120" height="28" />
+        </Link>
         <button onClick={tools.toggle}>{t("SW", "EN")}</button>
       </div>
       <div
