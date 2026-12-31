@@ -49,6 +49,13 @@ export async function api<T>(
 }
 export function errorText(e: unknown, t: T) {
   const code = e instanceof Failure ? e.message : "";
+  if (code === "poll_unavailable")
+    return t(
+      "This poll is closed or a vote has already been issued.",
+      "Kura imefungwa au mwanafunzi tayari amepata nafasi ya kupiga kura.",
+    );
+  if (code === "open_pad_request")
+    return t("A pad request is already open.", "Tayari kuna ombi la pedi.");
   if (code === "preview")
     return t(
       "Private preview. Live services are disconnected.",

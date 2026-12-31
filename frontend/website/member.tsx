@@ -1,3 +1,4 @@
+import { ShareLinks } from "./participation";
 import { Link, Navigate, Route, Routes } from "react-router-dom";
 import {
   Bell,
@@ -17,7 +18,7 @@ import {
 } from "lucide-react";
 import { Dashboard } from "../src/events";
 import { type MemberSession, rolePath, isPersonal } from "./accounts";
-import { DashboardFrame, type Destination } from "./dashboard";
+import { Overview, DashboardFrame, type Destination } from "./dashboard";
 import { Load, useText, type S } from "./shared";
 import { SchoolResources, CoordinatorResources } from "./resources";
 import { Suggestions } from "./suggestions";
@@ -57,6 +58,13 @@ function Member({ session, logout, lang, ctx }: Props & { ctx: S["Context"] }) {
   ];
   const add = (path: string, label: string, icon: Destination["icon"]) =>
     links.push({ path, label, icon });
+  const matrons = schools.filter(
+    (o) =>
+      o.role === "matron" &&
+      ctx.schools.some((c) => c.id === o.id && c.can_approve),
+  );
+  if (matrons.length)
+    add("links", t("Participation links", "Viungo vya ushiriki"), HandHeart);
   if (schools.length)
     add("resources", t("School needs & stock", "Mahitaji na akiba"), Package);
   if (coordinators.length)
@@ -66,7 +74,7 @@ function Member({ session, logout, lang, ctx }: Props & { ctx: S["Context"] }) {
       ClipboardList,
     );
   if (focal)
-    add("learners", t("Learner access", "Akaunti za wanafunzi"), GraduationCap);
+    add("learners", t("Learner consent", "Ridhaa za wanafunzi"), GraduationCap);
   if (focal || student || guardian)
     add("learning", t("Haki Yangu · Learn", "Haki Yangu · Jifunze"), BookOpen);
   if (student || educators.length)
@@ -105,82 +113,25 @@ function Member({ session, logout, lang, ctx }: Props & { ctx: S["Context"] }) {
         <Route
           index
           element={
-            <>
-              <h2>{t("Overview", "Muhtasari")}</h2>
-              <div className="workspace-metrics">
-                <Load<S["EventNotice"][]>
-                  path="/events/notifications"
-                  token={token}
-                >
-                  {(rows) => (
-                    <Link to={root + "/notices"}>
-                      <strong>{rows.filter((n) => !n.read_at).length}</strong>
-                      {t("Unread notifications", "Taarifa ambazo hujasoma")}
-                    </Link>
-                  )}
-                </Load>
-                {student && (
-                  <>
-                    <Load<S["ActivePoll"][]> path="/voice/polls" token={token}>
-                      {(polls) => (
-                        <Link to={root + "/voice"}>
-                          <strong>
-                            {polls.filter((p) => !p.ticket_issued).length}
-                          </strong>
-                          {t("Available polls", "Kura zinazopatikana")}
-                        </Link>
-                      )}
-                    </Load>
-                    <Load<S["MyRSVP"][]> path="/events/my" token={token}>
-                      {(items) => (
-                        <Link to={root + "/my"}>
-                          <strong>
-                            {
-                              items.filter(
-                                (i) =>
-                                  i.status === "going" &&
-                                  i.event.status !== "cancelled" &&
-                                  Date.parse(i.event.starts_at) > Date.now(),
-                              ).length
-                            }
-                          </strong>
-                          {t("Upcoming visits", "Ziara zijazo")}
-                        </Link>
-                      )}
-                    </Load>
-                  </>
-                )}
-                {schools.length > 0 && (
-                  <Link to={root + "/resources"}>
-                    <strong>{schools.length}</strong>
-                    {t("Verified schools", "Shule zilizothibitishwa")}
-                  </Link>
-                )}
-                {focal && (
-                  <Link to={root + "/learners"}>
-                    <GraduationCap />
-                    {t("Register a learner", "Sajili mwanafunzi")}
-                  </Link>
-                )}
-              </div>
-              <h3>{t("Your services", "Huduma zako")}</h3>
-              <div className="service-links">
-                {links.slice(1).map(({ path, label, icon: Icon }) => (
-                  <Link key={path} to={root + "/" + path}>
-                    <Icon aria-hidden="true" />
-                    {label}
-                  </Link>
-                ))}
-              </div>
-              {isPersonal(session) && (
-                <p className="private-note">
-                  {t(
-                    "On a shared device, sign out before you leave.",
-                    "Ukitumia kifaa cha pamoja, toka kwenye akaunti unapomaliza.",
-                  )}
-                </p>
-              )}
-            </>
+            <Overview
+              token={token}
+              root={root}
+              title={subtitle || title}
+              description={title}
+              links={links}
+              name={
+                matrons.length
+                  ? t("Matron", "Mlezi")
+                  : guardian
+                    ? t("Guardian", "Mzazi")
+                    : session.kind === "coordinator"
+                      ? t("Coordinator", "Mratibu")
+                      : schools.length
+                        ? schools[0].name
+                        : t("Welfare officer", "Afisa ustawi")
+              }
+              org={schools[0] || coordinators[0]}
+            />
           }
         />
         {links.slice(1).map(({ path }) => (
@@ -188,7 +139,9 @@ function Member({ session, logout, lang, ctx }: Props & { ctx: S["Context"] }) {
             key={path}
             path={path}
             element={
-              path === "resources" ? (
+              path === "links" ? (
+                <ShareLinks schools={matrons} token={token} />
+              ) : path === "resources" ? (
                 <SchoolResources schools={schools} token={token} />
               ) : path === "coordination" ? (
                 <CoordinatorResources orgs={coordinators} token={token} />

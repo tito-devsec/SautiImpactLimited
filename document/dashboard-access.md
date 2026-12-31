@@ -16,7 +16,7 @@ npm ci --ignore-scripts
 npm run dev:web
 ```
 
-Open the printed local URL. **Sign in** opens the account selector. Vite forwards requests to FastAPI. For a hosted installation, build with `npm run build:web` and follow [operations](operations.md) to serve the site and API on the same HTTPS origin. The static preview build disables submissions. It has no database or active accounts.
+Open the printed local URL. **Sign in** opens one adult login form. Vite forwards requests to FastAPI. For a hosted installation, build with `npm run build:web` and follow [operations](operations.md) to serve the site and API on the same HTTPS origin. The static preview build disables submissions. It has no database or active accounts.
 
 ## Choose the right route
 
@@ -27,10 +27,10 @@ Open the printed local URL. **Sign in** opens the account selector. Vite forward
 | Trained focal teacher | School account plus separate assignment | Learner access, votes, suggestions, private support, visits, safeguarding and early years |
 | Assigned welfare officer | Verified staff invitation and welfare assignment | Assigned safeguarding work and notifications |
 | NGO coordinator | Verified staff invitation and coordinator membership | Assigned opportunities, commitments and authorized visits |
-| Student aged 10–19 | School-issued credentials at `/#/login?as=student` | Learning, polls, suggestions, private support, safety reports, events and notifications |
-| Guardian for a child aged 6–9 | School-issued guardian credentials at the same link | Early years, learning and notifications |
+| Student aged 10–19 | One-time matron link, no account | A single feedback form, approved ballot or private pad request |
+| Guardian for a child aged 6–9 | School-issued guardian credentials at `/#/login` | Early years, learning and notifications |
 
-A representative applying as a stakeholder has partner access only. Use the school staff application for school duties. The sign-in choice controls the fields and instructions. The API determines permissions and the browser opens the corresponding dashboard. Sessions live in memory. Sign out after use, especially on shared school devices. A page reload requires a fresh sign-in.
+A representative applying as a stakeholder has partner access only. Use the school staff application for school duties. The `POST /api/v1/auth/workspace-login` endpoint verifies credentials and resolves the assignment and the browser opens the corresponding dashboard. Sessions live in memory. Sign out after use, especially on shared school devices. A page reload requires a fresh sign-in.
 
 ## Approve an adult
 
@@ -42,9 +42,15 @@ All API paths below start with `/api/v1`. For local development, use the API doc
 4. Send the single-use invitation privately to the verified adult. It expires after 24 hours. Choose **Activate invitation**, enter the code and a new password, save the username and add the private key to an authenticator. Confirm with the six-digit code. Sign in with username, password and an authenticator code.
 5. For a separately verified, trained female focal teacher, assign the eligible school member through `PUT /admin/schools/{school_id}/focal`. Use `PUT /admin/schools/{school_id}/welfare` for an independently verified welfare officer. A general community stakeholder account cannot be used as a caseworker account.
 
-## Issue learner access
+## Share a single activity
 
-In **School dashboard → Learner access**, the focal teacher selects the school and age band, verifies the required consent and enters its expiry. For ages 6–9 confirm parent or guardian consent and give the credentials to the guardian. For ages 10–19 confirm school consent and learner participation. Give the credentials privately to the student. The credentials appear once. Use the school reset or revocation controls if access changes.
+Open **School dashboard → Learner consent**. For ages 6–9, check parent consent and give the guardian their credentials privately. For ages 10–19, confirm consent and willingness to participate. The school records a coded profile without issuing credentials via `POST /organizations/{org_id}/participants`. Reuse that profile for subsequent activities.
+
+A verified matron assigned as the school focal person opens **Participation links**, selects a code and chooses feedback, pads or a poll approved by a separate reviewer. Use `GET /organizations/{org_id}/participation-polls` to list open polls. `POST /organizations/{org_id}/participation-links` returns a 15-minute secret once. Copy the URL privately to one learner. Never send a link to a group. Sign out and use a separate browser session before handing over a shared device.
+
+The link keeps its token in the URL fragment. The child page posts it in the body to `/participation/inspect` and `/participation/submit`. The server rechecks consent, school, staff assignment and poll validity before accepting one response. A replacement invalidates the prior link of the same activity for that learner. Votes use a separate eligibility claim and aggregate counters. Pad requests retain a learner code for private follow-up. Legacy school portal endpoints remain for existing integrations. New student participation does not require those credentials.
+
+Apply migration 022 before deploying this client. For testing, issue a link, open it separately, submit once, then confirm that a second submission is rejected. Repeat with withdrawn consent and a closed poll.
 
 Use synthetic information during testing. Resolve the [age-specific consent and safeguarding checks](public-website.md#public-and-stakeholder-readiness-31-december-2026) before enrolling real learners.
 

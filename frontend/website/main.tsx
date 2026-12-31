@@ -1,3 +1,5 @@
+import { Tools } from "./dashboard";
+import { Activity } from "./participation";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -42,6 +44,7 @@ import "./style.css";
 
 import { isPersonal, rolePath, type Session } from "./accounts";
 import "./dashboard.css";
+import "./desk.css";
 const MemberDashboard = lazy(() => import("./member"));
 function useSetting(key: string) {
   const [value, set] = useState(() => {
@@ -130,6 +133,10 @@ function Site() {
     window.addEventListener("sauti-session-expired", expire);
     return () => window.removeEventListener("sauti-session-expired", expire);
   }, []);
+  const activity = loc.pathname.startsWith("/participate/");
+  const internal =
+    !!session &&
+    /^\/(school|partner|guardian|coordinator)(\/|$)/.test(loc.pathname);
   const logout = () => {
     if (session)
       void api(
@@ -152,117 +159,123 @@ function Site() {
       >
         {t("Skip to content", "Ruka hadi maudhui")}
       </a>
-      <Header
-        {...{
-          toggle,
-          large,
-          resize,
-          dark,
-          contrast,
-          logout,
-          paused,
-          togglePhotos,
-        }}
-        logged={session ? rolePath(session) : ""}
-      />
-      <main tabIndex={-1} ref={main} id="main">
-        <Routes>
-          <Route path="/" element={<Home paused={paused} />} />
-          <Route path="/programs" element={<Programs />} />
-          <Route path="/programs/:slug" element={<ProgramPage />} />
-          {[
-            "schools",
-            "partners",
-            "about",
-            "privacy",
-            "contact",
-            "stories",
-          ].map((page) => (
-            <Route
-              key={page}
-              path={"/" + page}
-              element={<Page key={page} page={page} />}
-            />
-          ))}
-          <Route path="/privacy-policy" element={<PolicyPage />} />
-          <Route path="/terms-of-use" element={<PolicyPage terms />} />
-          <Route path="/events" element={<Events />} />
-          <Route path="/events/:id" element={<Visit />} />
-          <Route
-            path="/login"
-            element={
-              session ? (
-                <Navigate to={rolePath(session)} replace />
-              ) : (
-                <Login login={set} />
-              )
-            }
+      <Tools.Provider value={{ toggle, resize, contrast, large, dark }}>
+        {!internal && !activity && (
+          <Header
+            {...{
+              toggle,
+              large,
+              resize,
+              dark,
+              contrast,
+              logout,
+              paused,
+              togglePhotos,
+            }}
+            logged={session ? rolePath(session) : ""}
           />
-          {["school", "student", "guardian", "coordinator"].map((kind) => (
+        )}
+        <main tabIndex={-1} ref={main} id="main">
+          <Routes>
             <Route
-              key={kind}
-              path={"/" + kind + "/*"}
+              path="/participate/:code"
+              element={<Activity toggle={toggle} />}
+            />
+            <Route path="/" element={<Home paused={paused} />} />
+            <Route path="/programs" element={<Programs />} />
+            <Route path="/programs/:slug" element={<ProgramPage />} />
+            {[
+              "schools",
+              "partners",
+              "about",
+              "privacy",
+              "contact",
+              "stories",
+            ].map((page) => (
+              <Route
+                key={page}
+                path={"/" + page}
+                element={<Page key={page} page={page} />}
+              />
+            ))}
+            <Route path="/privacy-policy" element={<PolicyPage />} />
+            <Route path="/terms-of-use" element={<PolicyPage terms />} />
+            <Route path="/events" element={<Events />} />
+            <Route path="/events/:id" element={<Visit />} />
+            <Route
+              path="/login"
               element={
-                !session ? (
-                  <Navigate
-                    to={"/login?as=" + (kind === "guardian" ? "student" : kind)}
-                    replace
-                  />
-                ) : session.kind === "partner" || session.kind !== kind ? (
+                session ? (
                   <Navigate to={rolePath(session)} replace />
                 ) : (
-                  <Suspense
-                    fallback={
-                      <p className="wrap section" role="status">
-                        {t("Loading…", "Inapakia…")}
-                      </p>
-                    }
-                  >
-                    <MemberDashboard
-                      session={session}
-                      logout={logout}
-                      lang={sw ? "sw" : "en"}
-                    />
-                  </Suspense>
+                  <Login login={set} />
                 )
               }
             />
-          ))}
-          <Route
-            path="/dashboard"
-            element={
-              <Navigate to={session ? rolePath(session) : "/login"} replace />
-            }
-          />
-          <Route path="/register" element={<Register />} />
-          <Route
-            path="/partner/*"
-            element={
-              session && session.kind !== "partner" ? (
-                <Navigate to={rolePath(session)} replace />
-              ) : (
-                <Portal
-                  session={session}
-                  save={(profile) =>
-                    session?.kind === "partner" && set({ ...session, profile })
-                  }
-                  logout={logout}
-                />
-              )
-            }
-          />
-          <Route
-            path="*"
-            element={
-              <section className="wrap section">
-                <h1>404</h1>
-                <Link to="/">{t("Return home", "Rudi mwanzo")}</Link>
-              </section>
-            }
-          />
-        </Routes>
-      </main>
-      {!session && <Footer />}
+            {["school", "guardian", "coordinator"].map((kind) => (
+              <Route
+                key={kind}
+                path={"/" + kind + "/*"}
+                element={
+                  !session ? (
+                    <Navigate to="/login" replace />
+                  ) : session.kind === "partner" || session.kind !== kind ? (
+                    <Navigate to={rolePath(session)} replace />
+                  ) : (
+                    <Suspense
+                      fallback={
+                        <p className="wrap section" role="status">
+                          {t("Loading…", "Inapakia…")}
+                        </p>
+                      }
+                    >
+                      <MemberDashboard
+                        session={session}
+                        logout={logout}
+                        lang={sw ? "sw" : "en"}
+                      />
+                    </Suspense>
+                  )
+                }
+              />
+            ))}
+            <Route
+              path="/dashboard"
+              element={
+                <Navigate to={session ? rolePath(session) : "/login"} replace />
+              }
+            />
+            <Route path="/register" element={<Register />} />
+            <Route
+              path="/partner/*"
+              element={
+                session && session.kind !== "partner" ? (
+                  <Navigate to={rolePath(session)} replace />
+                ) : (
+                  <Portal
+                    session={session}
+                    save={(profile) =>
+                      session?.kind === "partner" &&
+                      set({ ...session, profile })
+                    }
+                    logout={logout}
+                  />
+                )
+              }
+            />
+            <Route
+              path="*"
+              element={
+                <section className="wrap section">
+                  <h1>404</h1>
+                  <Link to="/">{t("Return home", "Rudi mwanzo")}</Link>
+                </section>
+              }
+            />
+          </Routes>
+        </main>
+        {!session && !activity && <Footer />}
+      </Tools.Provider>
     </Language.Provider>
   );
 }
