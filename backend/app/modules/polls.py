@@ -137,7 +137,12 @@ def ticket(s: DB, user: Portal, poll_id: UUID) -> AccessCode:
     )
     raw = secrets.token_urlsafe(32)
     # No reference between eligibility claim and token; no per-ballot row.
-    execute(s, "INSERT INTO poll_ticket VALUES(:k,:p,now()+interval '15 minutes')", k=digest(raw), p=poll_id)
+    execute(
+        s,
+        "INSERT INTO poll_ticket VALUES(:k,:p,now()+interval '15 minutes')",
+        k=digest(raw),
+        p=poll_id,
+    )
     return AccessCode(token=raw)
 
 
@@ -148,7 +153,9 @@ class Ballot(Input):
 
 @router.post("/voice/ballot")
 def vote(s: DB, body: Ballot) -> OK:
-    token = one(s, "SELECT poll FROM poll_ticket WHERE digest=:k AND expires>now()", k=digest(body.token))
+    token = one(
+        s, "SELECT poll FROM poll_ticket WHERE digest=:k AND expires>now()", k=digest(body.token)
+    )
     require(token, 404, "invalid_pass")
     p = one(
         s,
@@ -161,7 +168,9 @@ def vote(s: DB, body: Ballot) -> OK:
     require(p, 404, "poll_unavailable")
     require(body.category in p["options"], 422, "invalid_options")
     require(
-        execute(s, "DELETE FROM poll_ticket WHERE digest=:k AND expires>now()", k=digest(body.token)).rowcount,
+        execute(
+            s, "DELETE FROM poll_ticket WHERE digest=:k AND expires>now()", k=digest(body.token)
+        ).rowcount,
         404,
         "invalid_pass",
     )
