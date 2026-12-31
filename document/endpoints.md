@@ -10,6 +10,10 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | GET | `/api/v1/auth/me` | – | 200 Staff | Staff |
 | POST | `/api/v1/auth/logout` | – | 200 OK | Staff |
 | POST | `/api/v1/auth/refresh` | – | 200 Token | Staff |
+| POST | `/api/v1/auth/challenge` | Start | 200 Challenge | Public |
+| POST | `/api/v1/auth/verify` | Proof | 200 Verified | Public |
+| POST | `/api/v1/auth/apply` | Apply | 201 ID | Public |
+| POST | `/api/v1/auth/complete` | Complete | 200 WorkspaceToken | Public |
 | GET | `/api/v1/organizations` | – | 200 Accessible[] | Staff |
 | POST | `/api/v1/organizations` | Organization | 201 Info | Staff |
 | PUT | `/api/v1/organizations/{org_id}/verification` | verified | 200 OK | Staff |
@@ -53,6 +57,8 @@ See [the integration guide](api.md) for roles and examples and [OpenAPI](openapi
 | POST | `/api/v1/public/event-requests` | VisitRequest | 201 ID | Public |
 | GET | `/api/v1/partner/profile` | – | 200 Profile | Staff |
 | PATCH | `/api/v1/partner/profile` | Profile | 200 Profile | Staff |
+| GET | `/api/v1/partner/notifications` | offset | 200 RequestNotice[] | Staff |
+| PUT | `/api/v1/partner/notifications/read` | Seen | 200 OK | Staff |
 | GET | `/api/v1/partner/requests` | offset | 200 RequestSummary[] | Staff |
 | POST | `/api/v1/partner/requests` | PartnerRequest | 201 ID | Staff |
 | POST | `/api/v1/partner/event-requests` | PartnerRequest | 201 ID | Staff |

@@ -22,6 +22,7 @@ from .modules import (
     education,
     events,
     forecast,
+    identity,
     inclusion,
     inventory,
     learning,
@@ -177,6 +178,7 @@ def readiness() -> Health:
 
 
 app.include_router(auth.router)
+app.include_router(identity.router)
 app.include_router(organizations.router)
 app.include_router(inventory.router)
 app.include_router(forecast.router)
@@ -262,6 +264,10 @@ class PublicThrottle:
 
     paths = {
         "/api/v1/auth/login",
+        "/api/v1/auth/challenge",
+        "/api/v1/auth/verify",
+        "/api/v1/auth/apply",
+        "/api/v1/auth/complete",
         "/api/v1/auth/workspace-login",
         "/api/v1/public/contact",
         "/api/v1/public/pilot-applications",

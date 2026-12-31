@@ -28,6 +28,18 @@ services:
       migrate:
         condition: service_completed_successfully
     environment: &runtime_settings
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      VERIFICATION_SMS: ${VERIFICATION_SMS:-false}
+      VERIFICATION_EMAIL: ${VERIFICATION_EMAIL:-false}
+      NEXTSMS_API_TOKEN: ${NEXTSMS_API_TOKEN:-}
+      EMAIL_MODE: ${EMAIL_MODE:-disabled}
+      EMAIL_LIVE_APPROVED: ${EMAIL_LIVE_APPROVED:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_SENDER: ${SMTP_SENDER:-}
+      EMAIL_DAILY_LIMIT: ${EMAIL_DAILY_LIMIT:-100}
       DATABASE_URL: postgresql+psycopg://sauti_runtime:${RUNTIME_PASSWORD}@db/sauti
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY}
       SMS_MODE: ${SMS_MODE:-disabled}
@@ -58,6 +70,7 @@ services:
     environment:
       <<: *runtime_settings
       SIGNING_KEY: ""
+      NEXTSMS_API_TOKEN: ""
       EMAIL_MODE: ${EMAIL_MODE:-disabled}
       EMAIL_LIVE_APPROVED: ${EMAIL_LIVE_APPROVED:-false}
       SMTP_HOST: ${SMTP_HOST:-}
@@ -80,6 +93,7 @@ services:
     environment:
       <<: *runtime_settings
       NEXTSMS_API_TOKEN: ${NEXTSMS_API_TOKEN:-}
+      SMTP_PASSWORD: ""
       NEXTSMS_TEST_RECIPIENT: ${NEXTSMS_TEST_RECIPIENT:-}
       SIGNING_KEY: ""
     command: ["python","-m","app.sms_worker"]

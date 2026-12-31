@@ -22,7 +22,10 @@ def workspace_login(s: DB, body: auth.Login | school_access.PortalCredentials) -
         account = school_access.portal_query(s, token.access_token)
         require(account and account["role"] == "guardian", 401, "invalid_credentials")
         return WorkspaceToken(**token.model_dump(), workspace="guardian")
-    token = auth.login(body, s)
+    return resolve_workspace(s, auth.login(body, s))
+
+
+def resolve_workspace(s, token):
     row = one(
         s,
         """SELECT CASE

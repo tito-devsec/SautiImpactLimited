@@ -109,9 +109,13 @@ def login(body: Login, s: DB) -> Token:
     except VerifyMismatchError:
         require(False, 401, "invalid_credentials")
     require(row, 401, "invalid_credentials")
+    return second_factor(s, row, body.otp)
+
+
+def second_factor(s, row, code):
     otp = pyotp.TOTP(cipher().decrypt(bytes(row["otp_secret"])).decode())
     now = int(time.time())
-    require(otp.verify(body.otp, for_time=now), 401, "invalid_credentials")
+    require(otp.verify(code, for_time=now), 401, "invalid_credentials")
     used = execute(
         s, "UPDATE staff SET last_step=:n WHERE id=:u AND last_step<:n", n=now // 30, u=row["id"]
     )

@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     rate_limit_key: SecretStr | None = None
     rate_limit_per_minute: int = Field(default=120, ge=1, le=1000)
     scheduler_interval: int = Field(default=60, ge=10, le=3600)
+    google_client_id: str = ""
+    verification_sms: bool = False
+    verification_email: bool = False
     email_mode: Literal["disabled", "test", "live"] = "disabled"
     email_live_approved: bool = False
     smtp_host: str = ""
