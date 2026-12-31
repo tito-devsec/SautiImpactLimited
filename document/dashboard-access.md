@@ -63,3 +63,20 @@ python -m pytest -q tests/test_dashboard_access.py tests/test_dashboard_browser.
 ```
 
 The browser test serves the production assets to Chromium and forwards requests to the real FastAPI test client and isolated PostgreSQL database. It checks registration, activation, roles, mobile layout, navigation, learner enrollment, redirects and sign-out. The browser test skips when CHROMIUM_PATH is unset. No permanent test users or default passwords are distributed.
+
+## Verify an adult identity
+
+Run migration 023 before serving the new client. Provide a stable SMS_PHONE_KEY of at least 32 random characters for identity matching and the existing ENCRYPTION_KEY for sealed challenges. Changing the matching key requires a binding migration. Keep secrets out of browser builds. Existing accounts can use **Use username**. An email match alone never links a new identity to an existing account.
+
+Production keeps the API on its internal network by default. Add only the necessary Compose overrides to the normal deployment command. Limit outbound traffic to the selected providers.
+
+- For Google, add `-f compose.identity.yaml` after `-f compose.production.yaml`. Set GOOGLE_CLIENT_ID to the OAuth web client ID and register the exact HTTPS origin in Google Cloud. The browser uses Google Identity Services. The API checks the signed token, audience, issuer, verified email and one-time nonce. No Google client secret is used.
+- For codes, add `-f compose.codes.yaml`. This mounts the NEXT-SMS and SMTP secrets on the API. Enable VERIFICATION_SMS or VERIFICATION_EMAIL only for approved delivery channels. SMS requires live SMS_MODE, SMS_LIVE_APPROVED, the NEXT-SMS sender and token. Email requires live EMAIL_MODE, EMAIL_LIVE_APPROVED and the SMTP host, TLS port, username, password and sender. Verification uses separate daily counters subject to SMS_DAILY_LIMIT and EMAIL_DAILY_LIMIT. Allow for both these counters and background delivery in provider budgets.
+
+Test with synthetic adult details in staging. From either entry page, choose Google or request a code. POST /auth/challenge and POST /auth/verify produce a one-use application ticket for a new identity. Complete the contact and institution fields within five minutes. POST /auth/apply locks the verified contact and submits the application for review. Repeat sign-in before approval to check pending status. After operator approval, activate the private invitation as described above. Sign in with the same provider and supply the authenticator code to POST /auth/complete. Only an active, assigned account can enter a workspace.
+
+## Check notifications
+
+Open the bell, switch between all, unread and read, then open the full inbox. Search the list, change categories, expand a row and check the unread count. Mark the page read and reopen it. A later change of status should make that request unread again. Check English and Swahili on a phone. Dates use Africa/Dar_es_Salaam.
+
+Partner inboxes use GET /partner/notifications and PUT /partner/notifications/read. Each page contains up to 50 current request statuses for the signed-in partner. Filters, counts and bulk actions apply to that page. School, guardian and coordinator inboxes use the existing event notification and individual read routes. Test access and read receipts with separate accounts using `python -m pytest -q tests/test_identity.py` in the disposable backend environment.

@@ -253,6 +253,41 @@ class RequestSummary(ID):
     visit: UUID | None
 
 
+class RequestNotice(RequestSummary):
+    read_at: datetime | None
+
+
+@router.get("/partner/notifications")
+def notices(s: DB, partner: Partner, offset: int = Query(0, ge=0)) -> list[RequestNotice]:
+    return rows(
+        s,
+        """SELECT id,kind,status,created,updated,visit,
+        CASE WHEN read_at>=updated THEN read_at END read_at FROM public_request
+        WHERE partner=:p ORDER BY updated DESC,id LIMIT 50 OFFSET :off""",
+        p=partner,
+        off=offset,
+    )
+
+
+class Seen(Input):
+    ids: list[UUID] = Field(min_length=1, max_length=50)
+    through: datetime
+
+
+@router.put("/partner/notifications/read")
+def mark_seen(s: DB, partner: Partner, body: Seen) -> OK:
+    require(body.through.tzinfo, 422, "invalid_input")
+    execute(
+        s,
+        """UPDATE public_request SET read_at=now() WHERE partner=:p AND id=ANY(:ids)
+        AND updated<=:at""",
+        p=partner,
+        ids=body.ids,
+        at=body.through,
+    )
+    return OK()
+
+
 @router.get("/partner/requests")
 def requests(s: DB, partner: Partner, offset: int = Query(0, ge=0)) -> list[RequestSummary]:
     return rows(

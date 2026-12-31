@@ -1,0 +1,15 @@
+# Optional adult verification via NEXT-SMS and SMTP.
+services:
+  api:
+    networks: [core,egress]
+    secrets: [nextsms_api_token,smtp_password]
+    environment:
+      VERIFICATION_SMS: ${VERIFICATION_SMS:-false}
+      VERIFICATION_EMAIL: ${VERIFICATION_EMAIL:-false}
+      EMAIL_MODE: ${EMAIL_MODE:-disabled}
+      EMAIL_LIVE_APPROVED: ${EMAIL_LIVE_APPROVED:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_SENDER: ${SMTP_SENDER:-}
+      EMAIL_DAILY_LIMIT: ${EMAIL_DAILY_LIMIT:-100}

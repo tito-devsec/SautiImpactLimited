@@ -1,0 +1,6 @@
+# Add to the production stack for Google Identity Services.
+services:
+  api:
+    networks: [core,egress]
+    environment:
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}

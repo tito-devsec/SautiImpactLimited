@@ -36,7 +36,8 @@ import {
   Events,
   Visit,
 } from "./pages";
-import { Login, Portal, Register, RequestForm } from "./portal";
+import { Entry } from "./entry";
+import { Portal, RequestForm } from "./portal";
 import { PolicyPage } from "./policies";
 import "@fontsource-variable/outfit";
 import "@fontsource-variable/dm-sans";
@@ -45,6 +46,8 @@ import "./style.css";
 import { isPersonal, rolePath, type Session } from "./accounts";
 import "./dashboard.css";
 import "./desk.css";
+import "./inbox.css";
+import "./entry.css";
 const MemberDashboard = lazy(() => import("./member"));
 function useSetting(key: string) {
   const [value, set] = useState(() => {
@@ -133,6 +136,7 @@ function Site() {
     window.addEventListener("sauti-session-expired", expire);
     return () => window.removeEventListener("sauti-session-expired", expire);
   }, []);
+  const entry = loc.pathname === "/login" || loc.pathname === "/register";
   const activity = loc.pathname.startsWith("/participate/");
   const internal =
     !!session &&
@@ -160,7 +164,7 @@ function Site() {
         {t("Skip to content", "Ruka hadi maudhui")}
       </a>
       <Tools.Provider value={{ toggle, resize, contrast, large, dark }}>
-        {!internal && !activity && (
+        {!internal && !entry && !activity && (
           <Header
             {...{
               toggle,
@@ -208,7 +212,7 @@ function Site() {
                 session ? (
                   <Navigate to={rolePath(session)} replace />
                 ) : (
-                  <Login login={set} />
+                  <Entry key={loc.pathname + loc.search} login={set} />
                 )
               }
             />
@@ -245,7 +249,16 @@ function Site() {
                 <Navigate to={session ? rolePath(session) : "/login"} replace />
               }
             />
-            <Route path="/register" element={<Register />} />
+            <Route
+              path="/register"
+              element={
+                session ? (
+                  <Navigate to={rolePath(session)} replace />
+                ) : (
+                  <Entry key={loc.pathname + loc.search} login={set} register />
+                )
+              }
+            />
             <Route
               path="/partner/*"
               element={
@@ -274,7 +287,7 @@ function Site() {
             />
           </Routes>
         </main>
-        {!session && !activity && <Footer />}
+        {!session && !entry && !activity && <Footer />}
       </Tools.Provider>
     </Language.Provider>
   );

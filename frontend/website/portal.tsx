@@ -1,3 +1,4 @@
+import { Inbox } from "./inbox";
 import { Overview, DashboardFrame, type Destination } from "./dashboard";
 import {
   guardianName,
@@ -25,7 +26,7 @@ import {
   LogIn,
   House,
   Package,
-  ClipboardList,
+  Bell,
   CalendarDays,
   BookOpen,
   ChartNoAxesColumn,
@@ -45,7 +46,7 @@ import {
   type T,
   Failure,
 } from "./shared";
-import { date, Events, Impact, Pager, programs, Visit } from "./pages";
+import { Events, Impact, Pager, programs, Visit } from "./pages";
 
 type Profile = S["Profile"];
 
@@ -176,7 +177,11 @@ export function RequestForm({
   visit,
   initial,
   onSave,
+  proof,
+  applied,
 }: {
+  proof?: S["Verified"];
+  applied?: (id: string) => void;
   type: string;
   token?: string;
   visit?: string;
@@ -232,7 +237,14 @@ export function RequestForm({
           ...(!token || edit ? { consent: true } : {}),
           ...(visit ? { visit } : {}),
         };
-        if (edit) {
+        if (proof) {
+          const row = await api<S["ID"]>("/auth/apply", "", {
+            ticket: proof.ticket,
+            school,
+            profile: body,
+          });
+          applied?.(row.id);
+        } else if (edit) {
           const saved = await api<Profile>(
             "/partner/profile",
             token,
@@ -311,7 +323,8 @@ export function RequestForm({
               type="email"
               maxLength={254}
               pattern=".+@.+[.].+"
-              defaultValue={initial?.email}
+              readOnly={!!proof?.email}
+              defaultValue={proof?.email ?? initial?.email}
             />
           </label>
           <label>
@@ -325,7 +338,8 @@ export function RequestForm({
               required
               type="tel"
               pattern="[+]?[0-9]{9,15}"
-              defaultValue={initial?.phone}
+              readOnly={!!proof?.phone}
+              defaultValue={proof?.phone ?? initial?.phone}
             />
           </label>
           {!contact && (
@@ -517,7 +531,7 @@ export function Login({ login }: { login: (s: Session) => void }) {
             });
             set(null);
             finish(true);
-            window.location.hash = "/login";
+            window.location.hash = "/login?method=username";
             return;
           }
           login(await signIn(f));
@@ -601,7 +615,7 @@ export function Login({ login }: { login: (s: Session) => void }) {
       </p>
       <div className="actions">
         <Link
-          to={activate ? "/login" : "/login?activate=1"}
+          to={activate ? "/login?method=username" : "/login?activate=1"}
           onClick={() => {
             change("");
             set(null);
@@ -619,46 +633,6 @@ export function Login({ login }: { login: (s: Session) => void }) {
         </Link>
       </div>
     </div>
-  );
-}
-function History({ token }: { token: string }) {
-  const t = useText(),
-    [offset, set] = useState(0);
-  const labels: Fields = {
-    application: t("Registration", "Usajili"),
-    event: t("Event request", "Ombi la tukio"),
-    inquiry: t("Inquiry", "Swali"),
-    approved: t("Approved", "Limeidhinishwa"),
-    in_review: t("Under review", "Linahakikiwa"),
-    submitted: t("Submitted", "Limetumwa"),
-    declined: t("Declined", "Limekataliwa"),
-    closed: t("Closed", "Limefungwa"),
-  };
-  return (
-    <Block title={t("My requests", "Maombi yangu")}>
-      <Load<S["RequestSummary"][]>
-        path={"/partner/requests?offset=" + offset}
-        token={token}
-      >
-        {(items) => (
-          <>
-            {!items.length && (
-              <p>{t("No requests here.", "Hakuna maombi hapa.")}</p>
-            )}
-            {items.map((item) => (
-              <article key={item.id} className="paper">
-                <h3>
-                  {labels[item.kind]} · {labels[item.status]}
-                </h3>
-                {date(item.updated, t)}
-                <code>{item.id}</code>
-              </article>
-            ))}
-            <Pager {...{ offset, set, count: items.length }} />
-          </>
-        )}
-      </Load>
-    </Block>
   );
 }
 function Resources({ token }: { token: string }) {
@@ -1020,8 +994,8 @@ export function Portal({
     },
     {
       path: "requests",
-      label: t("My requests", "Maombi yangu"),
-      icon: ClipboardList,
+      label: t("Notifications", "Taarifa"),
+      icon: Bell,
     },
     { path: "events", label: t("Events", "Matukio"), icon: CalendarDays },
     { path: "resources", label: t("Resources", "Nyenzo"), icon: BookOpen },
@@ -1034,6 +1008,7 @@ export function Portal({
   ];
   return (
     <DashboardFrame
+      token={token}
       title={p.organization}
       subtitle={kinds(t)[p.kind] + " · " + p.region}
       root="/partner"
@@ -1069,7 +1044,7 @@ export function Portal({
                 </Block>
               }
             />
-            <Route path="requests" element={<History token={token} />} />
+            <Route path="requests" element={<Inbox />} />
             <Route path="needs" element={<Needs token={token} />} />
             <Route path="events" element={<Events token={token} />} />
             <Route path="events/:id" element={<Visit token={token} />} />

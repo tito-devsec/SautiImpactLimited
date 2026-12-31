@@ -176,5 +176,14 @@ def confirm(s: DB, body: Confirm) -> OK:
             role=school["role"],
         )
         audit(s, row["creator"], "school_role_" + school["role"], uid)
+    execute(
+        s,
+        """UPDATE adult_binding SET account=:u WHERE account IS NULL AND application IN (
+        SELECT r.id FROM public_request r JOIN stakeholder_invitation i ON r.partner=i.partner
+        WHERE i.invite=:i AND r.kind='application' AND r.status='approved'
+        UNION SELECT application FROM school_invitation WHERE invite=:i)""",
+        u=uid,
+        i=row["id"],
+    )
     audit(s, uid, "staff_enrolled", uid)
     return OK()

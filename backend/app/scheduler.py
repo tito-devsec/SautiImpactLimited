@@ -112,6 +112,9 @@ def generate(day=None):
                 )
             mark(s, "retention")
         execute(s, "DELETE FROM participation_link WHERE expires<=now()")
+        execute(s, "DELETE FROM adult_challenge WHERE expires<=now()")
+        execute(s, "DELETE FROM adult_binding WHERE application IS NULL AND account IS NULL")
+        execute(s, "DELETE FROM verification_budget WHERE day<current_date-2")
         execute(s, "DELETE FROM request_budget WHERE minute<floor(extract(epoch from now())/60)-10")
         execute(
             s,

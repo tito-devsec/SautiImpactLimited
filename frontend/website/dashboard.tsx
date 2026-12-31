@@ -1,6 +1,6 @@
+import { useInbox, InboxContext, InboxBell } from "./inbox";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import {
-  Bell,
   Search,
   X,
   CircleHelp,
@@ -34,6 +34,7 @@ export const Tools = createContext({
 });
 export type Destination = { path: string; label: string; icon: LucideIcon };
 export function DashboardFrame({
+  token,
   title,
   subtitle,
   root,
@@ -41,6 +42,7 @@ export function DashboardFrame({
   logout,
   children,
 }: {
+  token: string;
   title: string;
   subtitle: string;
   root: string;
@@ -55,7 +57,7 @@ export function DashboardFrame({
     [panel, set] = useState(""),
     [query, search] = useState("");
   const dest = (p: string) => root + (p ? "/" + p : ""),
-    notices = links.find((x) => x.path === "notices" || x.path === "requests"),
+    feed = useInbox(token, root),
     match = links.filter((x) =>
       x.label.toLowerCase().includes(query.trim().toLowerCase()),
     );
@@ -97,16 +99,12 @@ export function DashboardFrame({
             <small>{subtitle}</small>
             <h1>{title}</h1>
           </div>
-          {notices && (
-            <Link
-              className="ring"
-              title={notices.label}
-              aria-label={notices.label}
-              to={dest(notices.path)}
-            >
-              <Bell />
-            </Link>
-          )}
+          <InboxBell
+            feed={feed}
+            open={panel === "inbox"}
+            close={close}
+            toggle={() => toggle("inbox")}
+          />
           <button
             className="search-desk"
             aria-expanded={panel === "search"}
@@ -127,7 +125,7 @@ export function DashboardFrame({
           >
             <img src={mark} alt="Sauti" />
           </button>
-          {panel && (
+          {panel && panel !== "inbox" && (
             <section className="desk-pop">
               <button
                 className="pop-close"
@@ -247,10 +245,15 @@ export function DashboardFrame({
           </aside>
           <div
             className={
-              "workspace-page" + (pathname === root ? " desk-home" : "")
+              "workspace-page" +
+              (pathname === root || pathname === feed.target
+                ? " desk-home"
+                : "")
             }
           >
-            {children}
+            <InboxContext.Provider value={feed}>
+              {children}
+            </InboxContext.Provider>
           </div>
         </div>
       </div>

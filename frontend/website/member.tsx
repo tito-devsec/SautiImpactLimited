@@ -1,3 +1,4 @@
+import { Inbox } from "./inbox";
 import { ShareLinks } from "./participation";
 import { Link, Navigate, Route, Routes } from "react-router-dom";
 import {
@@ -108,7 +109,7 @@ function Member({ session, logout, lang, ctx }: Props & { ctx: S["Context"] }) {
           ]),
         ].join(" · ");
   return (
-    <DashboardFrame {...{ root, links, title, subtitle, logout }}>
+    <DashboardFrame token={token} {...{ root, links, title, subtitle, logout }}>
       <Routes>
         <Route
           index
@@ -139,7 +140,9 @@ function Member({ session, logout, lang, ctx }: Props & { ctx: S["Context"] }) {
             key={path}
             path={path}
             element={
-              path === "links" ? (
+              path === "notices" ? (
+                <Inbox />
+              ) : path === "links" ? (
                 <ShareLinks schools={matrons} token={token} />
               ) : path === "resources" ? (
                 <SchoolResources schools={schools} token={token} />

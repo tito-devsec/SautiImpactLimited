@@ -31,6 +31,10 @@ function privacySections(t: T): Section[] {
           "Fomu za umma huomba jina la mtu mzima, barua pepe, namba ya simu, ujumbe na inapohitajika, jina la taasisi, mkoa na eneo la ushirikiano. Tunatumia taarifa hizi kujibu, kuhakiki maombi, kuratibu ziara na kusimamia ushirikiano. Mtu mzima lazima akubali matumizi haya kabla ya kutuma ombi.",
         ),
         t(
+          "When available, the Google button loads from Google. If you choose it, we use your verified email and a protected account identifier to recognize your application. You can also request a one-time code by phone or email where enabled. Sauti reviews applications before granting access.",
+          "Kitufe cha Google kikiwashwa, hupakiwa kutoka Google. Ukikitumia, tunatambua ombi lako kwa barua pepe iliyothibitishwa na kitambulisho cha akaunti kilicholindwa. Pia unaweza kuomba msimbo wa mara moja kwa simu au barua pepe huduma hizo zikiwashwa. Sauti hukagua maombi kabla ya kutoa ruhusa ya kuingia.",
+        ),
+        t(
           "Verified accounts use login credentials, authenticator codes, role and organization information. Security records help prevent misuse and investigate incidents. When school services are authorized, they may process coded learner profiles, age groups, consent records, accessibility needs, support requests, attendance, learning progress and safeguarding reports. We collect only information needed for the relevant service.",
           "Akaunti zilizohakikiwa hutumia taarifa za kuingia, misimbo ya uthibitishaji, majukumu na taarifa za taasisi. Kumbukumbu za usalama husaidia kuzuia matumizi mabaya na kuchunguza matukio. Huduma za shule zitakapoidhinishwa, zinaweza kutumia wasifu wa wanafunzi wenye misimbo, makundi ya umri, kumbukumbu za ridhaa, mahitaji ya ufikivu, maombi ya msaada, mahudhurio, maendeleo ya kujifunza na taarifa za ulinzi. Tunakusanya taarifa zinazohitajika kwa huduma husika pekee.",
         ),

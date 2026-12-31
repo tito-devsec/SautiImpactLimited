@@ -1,0 +1,212 @@
+.entry-screen {
+  --ink: #101010;
+  --slate: #626262;
+  --line: #e2e2e2;
+  --blue: #121212;
+  background: var(--paper);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 5rem 1.4rem;
+  position: relative;
+}
+.entry-tools {
+  position: absolute;
+  top: 1rem;
+  inset-inline: clamp(1rem, 3vw, 3rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.entry-screen a,
+.entry-tools button {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 650;
+}
+.entry-screen a:hover {
+  text-decoration: underline;
+}
+.entry-tools button {
+  min-width: 44px;
+}
+.entry-tools a {
+  font-size: 1.3rem;
+  letter-spacing: -0.04em;
+}
+.entry-column {
+  width: min(100%, 26rem);
+  min-width: 0;
+  text-align: center;
+}
+.entry-column h1 {
+  font: 730 1.65rem/1.23 var(--head);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.entry-column > p {
+  margin: 0.75rem 0 2.4rem;
+  color: var(--slate);
+  line-height: 1.4;
+}
+.entry-column .entry-start {
+  gap: 0.95rem;
+}
+.entry-column label {
+  text-align: left;
+  font-weight: 550;
+  font-size: 1rem;
+  color: var(--ink);
+}
+.entry-start label {
+  gap: 0.15rem;
+}
+.entry-column :is(input:not([type="checkbox"]), select, textarea),
+.entry-choice,
+.entry-submit,
+.entry-column .btn {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0.42rem;
+  min-height: 3rem;
+  width: 100%;
+  font-size: 1rem;
+}
+.entry-start input {
+  text-align: center;
+  letter-spacing: 0.055em;
+  padding: 0.65rem;
+}
+.entry-start input:focus {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.entry-column .entry-submit,
+.entry-column .btn {
+  font-weight: 600;
+  color: var(--paper);
+  background: var(--ink);
+  text-transform: none;
+  letter-spacing: normal;
+  border: none;
+}
+.entry-column .entry-submit:disabled {
+  background: #888;
+  color: white;
+  opacity: 1;
+}
+.entry-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 550;
+  gap: 0.55rem;
+  margin-top: 0.9rem;
+}
+.entry-choice:hover {
+  background: var(--soft);
+}
+.entry-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.9rem;
+  color: var(--slate);
+  margin: 1.5rem 0;
+}
+.entry-divider:before,
+.entry-divider:after {
+  display: block;
+  content: "";
+  height: 1px;
+  background: var(--line);
+  flex: 1;
+}
+.entry-switch {
+  margin-top: 2rem;
+  color: var(--slate);
+}
+.entry-extra {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin-top: 0.6rem;
+  font-size: 0.89rem;
+}
+.entry-extra a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--slate);
+  font-weight: 500;
+}
+.entry-column p[role="alert"] {
+  color: #a11b27;
+  margin: 1rem 0;
+}
+.google-mount {
+  width: 100%;
+  max-width: 400px;
+  margin-inline: auto;
+}
+.google-mount[data-ready="false"] {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.entry-column .account-entry,
+.entry-column .wrap {
+  width: 100%;
+  padding: 0;
+}
+.entry-column .account-entry .actions {
+  justify-content: center;
+}
+.entry-details {
+  width: min(100%, 34rem);
+}
+.entry-details form {
+  margin-top: 1.5rem;
+}
+.entry-details fieldset > p,
+.entry-column .account-entry > p {
+  color: var(--slate);
+  margin-bottom: 0.85rem;
+}
+.entry-details .intro {
+  background: transparent;
+  min-height: 0;
+  padding: 0;
+}
+.entry-details .intro:before,
+.entry-details .intro:after {
+  display: none;
+}
+.entry-details .intro * {
+  color: var(--ink);
+}
+.entry-column input[readonly] {
+  background: var(--soft);
+}
+.entry-column .plain {
+  margin: 0.7rem auto;
+}
+.contrast .entry-screen {
+  --ink: white;
+  --paper: black;
+  --slate: white;
+  --line: white;
+  --blue: #ffed65;
+}
+.contrast .entry-screen p[role="alert"] {
+  color: #ffce72;
+}
+@media (max-width: 480px) {
+  .entry-screen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

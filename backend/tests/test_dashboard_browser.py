@@ -74,7 +74,7 @@ def test_dashboard_routes(c, school, staff, org):
             page.locator('main form button[type="submit"]').click()
 
         def login(kind, account):
-            page.goto(URL + "login")
+            page.goto(URL + "login?method=username")
             for key in ("username", "password"):
                 field(key).fill(account[key])
             if "secret" in account:
@@ -109,7 +109,9 @@ def test_dashboard_routes(c, school, staff, org):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
         for kind in ("school", "government"):
-            page.goto(URL + "register?as=" + ("school" if kind == "school" else "partner"))
+            page.goto(
+                URL + "register?method=form&as=" + ("school" if kind == "school" else "partner")
+            )
             for name, value in dict(payload(), kind=kind).items():
                 if name == "kind" and kind == "school":
                     continue
@@ -136,7 +138,7 @@ def test_dashboard_routes(c, school, staff, org):
         key = page.locator("form code").inner_text()
         field("otp").fill(pyotp.TOTP(key).now())
         submit()
-        expect(page).to_have_url(URL + "login")
+        expect(page).to_have_url(URL + "login?method=username")
         login("partner", dict(username=username, password=password, secret=key))
         sweep("partner")
         page.locator('.workspace-nav a[href="#/partner/needs"]').click()
